@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WebRGB · 统一 RGB 灯效控制</title>
+<style>
+  :root {
+    --page-bg: #f4f5f8;
+    --card-bg: #ffffff;
+    --text: #1f2937;
+    --muted: #5b6472;
+    --accent: #7c5cf0;
+    --accent-soft: rgba(124, 92, 240, .08);
+    --line: rgba(31, 41, 55, .10);
+    --code-bg: #f0f1f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--page-bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+
+  /* ---- header ---- */
+  header { text-align: center; padding: 24px 0 36px; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  }
+  .logo-dot { width: 14px; height: 14px; border-radius: 50%;
+    background: conic-gradient(#ff5f57, #febc2e, #28c840, #28c840, #2f7cf6, #a45cf0, #ff5f57);
+    box-shadow: 0 0 14px rgba(124, 92, 240, .55); }
+  h1 { font-size: 34px; font-weight: 800; letter-spacing: .5px; }
+  h1 .lite { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 15.5px; }
+  .badges { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(124,92,240,.18);
+  }
+  .badge.gray { background: #eef0f4; color: var(--muted); border-color: var(--line); }
+
+  /* ---- sections ---- */
+  section {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px;
+    padding: 26px 28px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(31,41,55,.04);
+  }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px; font-size: 14px; font-weight: 700;
+    background: var(--accent); color: #fff; flex: none;
+  }
+  h3 { font-size: 15.5px; font-weight: 700; margin: 16px 0 8px; }
+  p { margin-bottom: 8px; }
+  ul, ol { padding-left: 22px; margin-bottom: 8px; }
+  li { margin-bottom: 4px; }
+  li::marker { color: var(--accent); }
+  b, strong { font-weight: 700; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px;
+    background: var(--code-bg); border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---- tables ---- */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 700; background: #fafafc; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td .sub { color: var(--muted); font-size: 12.5px; }
+
+  /* ---- feature grid ---- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+  .feat {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    background: #fbfbfd;
+  }
+  .feat .t { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .feat .ico { font-size: 17px; flex: none; }
+  .feat .d { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ---- callout / steps ---- */
+  .callout {
+    border-left: 3px solid var(--accent); background: var(--accent-soft);
+    padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 13.5px; margin: 10px 0;
+  }
+  .callout.warn { border-color: #d97706; background: rgba(217,119,6,.07); }
+  .steps { counter-reset: step; }
+  .step {
+    display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line);
+  }
+  .step:last-child { border-bottom: none; }
+  .step .n {
+    counter-increment: step; flex: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step .n::before { content: counter(step); }
+
+  /* ---- changelog ---- */
+  .log-entry { border-left: 2px solid var(--line); padding-left: 18px; margin: 4px 0 6px; }
+  .log-date {
+    display: inline-block; font-weight: 700; font-size: 13px; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(124,92,240,.18);
+    padding: 2px 12px; border-radius: 999px; margin-bottom: 8px; letter-spacing: .5px;
+  }
+  .log-entry ul { margin-bottom: 0; }
+
+  /* ---- footer ---- */
+  footer {
+    text-align: center; color: var(--muted); font-size: 13px;
+    padding: 18px 0 6px; line-height: 2;
+  }
+  .license-block {
+    font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.7;
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin: 10px 0; white-space: pre-wrap; color: #374151;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="logo-dot"></span></div>
+    <h1>Web<span class="lite">RGB</span></h1>
+    <p class="tagline">统一 RGB 灯效控制 —— 浏览器即控制台，手机平板随手控</p>
+    <div class="badges">
+      <span class="badge">Windows 10 / 11</span>
+      <span class="badge">Python 3.12</span>
+      <span class="badge">OpenRGB 1.0</span>
+      <span class="badge gray">GPL-3.0</span>
+    </div>
+  </header>
+
+  <!-- ================= 更新日志 ================= -->
+  <section id="changelog">
+    <h2><span class="no">1</span>更新日志</h2>
+    <div class="log-entry">
+      <div class="log-date">2026.11.30</div>
+      <ul>
+        <li>增加终末地主题</li>
+        <li>完善主题选择逻辑</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.25</div>
+      <ul>
+        <li>增加对 iGame RTX 50 系显卡的支持</li>
+        <li>增加部分无线鼠标剩余电量的显示</li>
+        <li>完善音乐同步模式的响应逻辑</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.6</div>
+      <ul>
+        <li>增加对鼠标类别设备的支持（测试 Logitech G PRO 2 LIGHTSPEED）</li>
+        <li>完善音乐同步模式的响应逻辑</li>
+        <li>增加一套 Material Design 风格的测试主题</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.10.25</div>
+      <ul>
+        <li>使用 Claude 重构外观细节</li>
+        <li>静态 / 呼吸 / 流光 / 音乐同步模式色彩设定独立设置（各模式颜色互不覆盖，config.ini 分桶持久化）</li>
+        <li>增加内存温度曲线图（CPU&amp;主板标签页新增内存模块：品牌 / 型号 + 容量×数量标题，DIMM 逐槽实时温度曲线，0–85°C）</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 主要功能 ================= -->
+  <section id="features">
+    <h2><span class="no">2</span>主要功能</h2>
+    <div class="grid">
+      <div class="feat"><div class="t"><span class="ico">🎨</span>多模式灯效</div>
+        <div class="d">静态 / 呼吸 / 闪烁 / 流光 / 光谱（彩虹）等模式，双色系统（背景色 + 前景色），流光支持三段自定义配色。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🎵</span>音乐同步</div>
+        <div class="d">基于 WASAPI 回环捕获的<strong>设备无关</strong>音频电平（自动回退会话计量），支持指定输出设备子串匹配、键盘整盘翻色阈值、电平条实时显示。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🖥️</span>屏幕同步</div>
+        <div class="d">抓取屏幕画面实时取色映射到灯效，游戏 / 视频氛围灯。</div></div>
+      <div class="feat"><div class="t"><span class="ico">⌨️</span>VIA 键盘直连</div>
+        <div class="d">键盘经 HID 直连控制，不经过 OpenRGB；支持整键盘统一色 / 逐键动态效果，兼容任意 VIA 固件键盘。</div></div>
+      <div class="feat"><div class="t"><span class="ico">⚡</span>GPU 超频面板</div>
+        <div class="d">NVIDIA 显卡超频与功耗（TGP）调整，直接在网页上操作。</div></div>
+      <div class="feat"><div class="t"><span class="ico">📱</span>扫码访问</div>
+        <div class="d">设置菜单一键生成局域网地址二维码，手机 / 平板扫码即开控制面板（防火墙自动放行 8181 端口）。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🌗</span>亮暗双主题</div>
+        <div class="d">浅色 / 深色主题独立打磨，配置（模式、颜色、目标设备、UI 偏好）持久化到 config.ini，重启自动恢复灯光。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🚀</span>开机自启</div>
+        <div class="d">设置菜单内开关，随 Windows 登录自动启动桥接服务。</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 支持硬件和系统 ================= -->
+  <section id="hardware">
+    <h2><span class="no">3</span>支持硬件和系统</h2>
+    <table>
+      <tr><th style="width:120px">类别</th><th>支持范围</th></tr>
+      <tr><td><b>操作系统</b></td><td>Windows 10 / 11（x64），需<strong>管理员权限</strong>运行（SMBus / 内核驱动 / 防火墙配置）</td></tr>
+      <tr><td><b>运行环境</b></td><td>Python 3.11 – 3.13（推荐 3.12；未安装时安装器会自动装并配置系统 PATH）</td></tr>
+      <tr><td><b>RGB 内存</b></td><td>ENE SMBus 协议 RGB 内存（金士顿 FURY、芝奇 Trident Z、威刚 XPG、宏碁掠夺者等常见条子均属此协议族）<div class="sub">经 OpenRGB + PawnIO 通道访问；已在 Golden Empire D5-7600 上验证</div></td></tr>
+      <tr><td><b>主板</b></td><td>ASUS Aura 系列（USB HID / SMBus ENE 通道）<div class="sub">已在 ROG MAXIMUS Z690 HERO 上验证；其他 OpenRGB 支持的主板理论上可用</div></td></tr>
+      <tr><td><b>键盘</b></td><td>VIA 固件键盘（QMK/VIA）<div class="sub">已在 EVO80 上验证，直连 HID、不依赖 OpenRGB</div></td></tr>
+      <tr><td><b>显卡</b></td><td>NVIDIA GPU（超频 / TGP 功耗模块）</td></tr>
+      <tr><td><b>音频</b></td><td>任意输出设备 —— 音乐同步走系统级回环捕获，对声卡型号无要求（板载 Realtek、USB 声卡、蓝牙耳机均可）</td></tr>
+    </table>
+    <div class="callout warn">⚠️ 内存 / 主板灯控依赖 PawnIO 内核驱动访问 SMBus，部分杀毒软件可能拦截驱动加载，需放行。</div>
+  </section>
+
+  <!-- ================= 第三方软件和库 ================= -->
+  <section id="deps">
+    <h2><span class="no">4</span>需要使用的第三方软件和库</h2>
+    <h3>系统组件</h3>
+    <table>
+      <tr><th>软件</th><th>用途</th><th>协议</th></tr>
+      <tr><td><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a>（1.0+）</td><td>RGB 设备统一控制服务（SDK Server，端口 6742）</td><td>GPL-2.0</td></tr>
+      <tr><td><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a>（2.2+）</td><td>内核驱动，为 OpenRGB 提供 SMBus / 硬件 IO 访问（OpenRGB 1.0 起必需，否则认不到内存灯）</td><td>GPL-2.0+</td></tr>
+    </table>
+    <h3>Python 库（pip 自动安装）</h3>
+    <table>
+      <tr><th>库</th><th>用途</th></tr>
+      <tr><td><code>openrgb-python</code>（导入名 <code>openrgb</code>）</td><td>OpenRGB SDK Python 客户端（连接、模式切换、逐区写色）</td></tr>
+      <tr><td><code>pycaw</code> + <code>comtypes</code></td><td>Windows Core Audio 计量（音乐同步会话计量回退路径）</td></tr>
+      <tr><td><code>soundcard</code></td><td>WASAPI 回环音频捕获（音乐同步主路径，设备无关）</td></tr>
+      <tr><td><code>numpy</code></td><td>音频峰值 / 屏幕取色计算</td></tr>
+      <tr><td><code>Pillow</code></td><td>屏幕抓帧处理</td></tr>
+      <tr><td><code>qrcode</code></td><td>局域网扫码访问二维码生成</td></tr>
+    </table>
+    <p class="sub" style="color:var(--muted);font-size:13px">前端控制台为纯原生 HTML/CSS/JS 单文件，无任何第三方前端依赖。</p>
+  </section>
+
+  <!-- ================= 安装和运行 ================= -->
+  <section id="install">
+    <h2><span class="no">5</span>安装和运行方法</h2>
+
+    <h3>一键在线安装（新机器部署）</h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div>把整个 <code>WebRGB</code> 在线版文件夹拷贝到目标机器（如 <code>D:\WebRGB</code>）</div></div>
+      <div class="step"><span class="n"></span><div>双击 <code>install_webrgb_online.bat</code>（自动请求管理员权限），脚本依次在线完成：</div></div>
+    </div>
+    <ul>
+      <li><b>Python 检测 / 在线安装</b>：未安装 Python 3.11+ 时自动在线下载安装 Python 3.12.10（支持官方源与清华镜像双源回退）并配置系统 PATH</li>
+      <li><b>Python 依赖在线安装</b>：自动安装 <code>openrgb-python</code> / <code>pycaw</code> / <code>comtypes</code> / <code>soundcard</code> / <code>numpy</code> / <code>pillow</code> / <code>qrcode</code> / <code>pythonnet</code>（支持 PyPI 与清华镜像回退）</li>
+      <li><b>OpenRGB 在线下载</b>：缺失时自动从 Codeberg 最新 Release 下载 Windows 64-bit 并解压到 <code>OpenRGB Windows 64-bit/</code></li>
+      <li><b>LibreHardwareMonitor 在线下载</b>：缺失时自动从 GitHub 下载并提取运行期所需 DLL 到 <code>LibreHardwareMonitor/</code></li>
+      <li><b>PawnIO 驱动安装</b>：未注册时自动从 GitHub 下载最新 <code>PawnIO_setup.exe</code> 并静默安装</li>
+      <li><b>防火墙与首启</b>：放行入站 TCP 8181（手机 / 局域网访问），随后自动拉起 OpenRGB + 桥接服务并打开浏览器</li>
+    </ul>
+    <div class="callout">只装不启动：<code>powershell -ExecutionPolicy Bypass -File install_webrgb_online.ps1 -NoStart</code>；国内网络优先走清华源可加 <code>-UseMirror</code>。</div>
+
+    <h3>手动初始化（一键安装失败 / 想逐步控制时）</h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div><b>安装 Python 3.12</b>：从 <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a> 下载安装，勾选 <code>Add python.exe to PATH</code>；装完开个新终端验证 <code>python --version</code></div></div>
+      <div class="step"><span class="n"></span><div><b>安装 Python 依赖</b>：<div class="license-block">python -m pip install openrgb-python pycaw comtypes soundcard numpy pillow qrcode pythonnet</div>⚠ PyPI 包名是 <code>openrgb-python</code>，导入名才是 <code>openrgb</code>——装 <code>openrgb</code> 会报 <i>No matching distribution found</i></div></div>
+      <div class="step"><span class="n"></span><div><b>安装 PawnIO 驱动</b>：从 <a href="https://github.com/namazso/PawnIO.Setup/releases" target="_blank" rel="noopener">PawnIO Releases</a> 下载安装（OpenRGB 1.0+ 访问内存 / SMBus 必需）</div></div>
+      <div class="step"><span class="n"></span><div><b>部署 OpenRGB</b>：下载 OpenRGB Windows 64-bit 便携包解压到 <code>OpenRGB Windows 64-bit/</code>，以管理员身份运行 <code>OpenRGB.exe</code> 验证设备识别后关闭</div></div>
+      <div class="step"><span class="n"></span><div><b>放行防火墙</b>（管理员 PowerShell，供手机 / 局域网访问控制台）：<div class="license-block">netsh advfirewall firewall add rule name="WebRGB" dir=in action=allow protocol=TCP localport=8181</div></div></div>
+      <div class="step"><span class="n"></span><div><b>首次启动</b>：双击 <code>start_rgb.bat</code>（自动提权 → OpenRGB → 等 SDK 就绪 → 桥接 → 开浏览器），浏览器打开 <code>http://127.0.0.1:8181/</code> 出现控制台即完成</div></div>
+      <div class="step"><span class="n"></span><div><b>（可选）开机自启</b>：在网页「设置」中开启「是否开机自动启动」，或以管理员 PowerShell 执行 <code>install_autostart.ps1</code></div></div>
+    </div>
+    <div class="callout">每一步都可独立重做：依赖装完可用 <code>python -m pip list</code> 核对；卡在 OpenRGB 认不到设备多半是没以管理员运行或缺 PawnIO。</div>
+
+    <h3>日常运行</h3>
+    <ul>
+      <li>双击 <code>start_rgb.bat</code>（自动提权 → 启动 OpenRGB → 等待 SDK 就绪 → 启动桥接 → 打开浏览器）</li>
+      <li>控制台地址：<code>http://127.0.0.1:8181/</code></li>
+      <li>手机 / 平板：设置菜单 →「手机/平板扫码访问」→ 生成二维码扫码访问（需与主机同一局域网）</li>
+    </ul>
+
+    <h3>高级用法</h3>
+    <table>
+      <tr><th>命令</th><th>说明</th></tr>
+      <tr><td><code>.\start_rgb.ps1 -DebugMode</code></td><td>桥接以可见控制台运行（python.exe），直接看报错堆栈</td></tr>
+      <tr><td><code>.\start_rgb.ps1 -NoOpenRGB</code></td><td>不启动 OpenRGB（已在运行 / 手动管理时用）</td></tr>
+      <tr><td><code>.\install_webrgb_online.ps1 -NoStart</code></td><td>只安装不启动</td></tr>
+      <tr><td><code>.\install_webrgb_online.ps1 -UseMirror</code></td><td>优先使用清华源下载 Python 与 pip 依赖</td></tr>
+    </table>
+
+    <h3>目录结构（在线精简版）</h3>
+    <div class="license-block">WebRGB/
+├─ install_webrgb_online.bat / .ps1   # 一键在线安装器（Python/pip/OpenRGB/LHM/PawnIO）
+├─ uninstall_webrgb.bat / .ps1        # 卸载脚本
+├─ install_autostart.ps1              # 开机自启注册脚本
+├─ start_rgb.bat / .ps1               # 日常启动器（OpenRGB + 桥接）
+├─ server.py                          # 后端桥接服务（端口 8181）
+├─ index.html                         # 前端控制台（单文件，多主题）
+├─ gpu_rgb.py                         # 七彩虹显卡 NVAPI I2C V2 直控
+├─ keyboard_control.py                # VIA 键盘 HID 直连
+├─ mouse_battery.py                   # 鼠标电量读取（HID++）
+├─ lhm_direct.py                      # LibreHardwareMonitor 传感器直读
+└─ config.ini                         # 灯效 / UI 配置持久化</div>
+  </section>
+
+  <!-- ================= 联系与开源 ================= -->
+  <section id="license">
+    <h2><span class="no">6</span>联系</h2>
+    <p>问题反馈 / 建议 / 合作：<b>cloudol@gmail.com</b></p>
+  </section>
+
+  <section id="gpl">
+    <h2><span class="no">7</span>开源许可（GPL）</h2>
+    <p>WebRGB（含 <code>server.py</code>、<code>index.html</code>、<code>keyboard_control.py</code> 及安装脚本）以 <b>GNU General Public License v3.0（GPL-3.0）</b> 发布。</p>
+    <div class="license-block">WebRGB - Unified RGB lighting control via web console
+Copyright (C) 2026 cloudol &lt;cloudol@gmail.com&gt;
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</div>
+    <ul>
+      <li>你可以自由地使用、学习、修改和再分发本项目，但依据 GPL-3.0，<b>再分发时必须同样以 GPL-3.0 开源</b>并保留版权声明。</li>
+      <li>本程序不提供任何担保；详见 GPL-3.0 许可证正文（<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0</a>）。</li>
+      <li><b>随附的第三方组件</b>遵循其自身许可证：<a href="https://gitlab.com/CalcProgrammer1/OpenRGB" target="_blank" rel="noopener">OpenRGB</a>（GPL-2.0）、<a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a>（GPL-2.0+，含模块链接例外条款），使用与再分发时请一并遵守。</li>
+      <li>完整许可证文本请随分发附带 <code>COPYING</code>（GPL-3.0 全文）。</li>
+    </ul>
+  </section>
+
+  <footer>
+    WebRGB · GPL-3.0 · Copyright © 2026 cloudol<br />
+    本程序不含任何制造商官方软件，设备协议经社区逆向工程实现，使用风险自担。
+  </footer>
+
+</div>
+</body>
+</html>
