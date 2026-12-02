@@ -19,6 +19,8 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **Fluent 2** — Windows 11 / Mica-inspired clean neutral surfaces
 - **Endfield** — Industrial paper-and-ink console with `#FFFA00` signal yellow & 45° chamfered controls
 
+  <img width="1938" height="1996" alt="image" src="https://github.com/user-attachments/assets/fc49177b-a8ee-4aa9-9950-143e3fff542b" />
+
 ### 2. Lighting Control & Effects
 - **Modes**: `Off`, `Static`, `Breathing`, `Spectrum Cycle`, `Rainbow`, `Light Flow` (dual-color gradient + presets + speed slider), `Music Sync`, and `Screen Sync`.
 - **Targets**: Control the entire system (`All`) or individual zones: `Motherboard`, `DRAM`, `GPU`, `Keyboard`, and `Mouse`.
@@ -30,6 +32,8 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **VIA Keyboard Control (`keyboard_control.py`)**: Direct HID lighting control for VIA-compatible keyboards.
 - **Mouse Battery Status (`mouse_battery.py`)**: Live battery percentage badge and charging indicator for supported wireless mice (e.g., Logitech HID++).
 - **DRAM SPD Identification**: Reads memory manufacturer/part info via WMI for device status display.
+
+<img width="1792" height="1828" alt="image" src="https://github.com/user-attachments/assets/25b059fd-d220-4c2d-bb93-f0fb56d05494" />
 
 ### 4. Hardware Monitoring & GPU Tuning
 - Real-time sparkline charts for **CPU** (clock, utilization, package temp, package power), **Memory**, **Motherboard Fans**, and **GPU** (core clock, memory clock, utilization, temp, fan RPM, TGP).
