@@ -49,24 +49,33 @@ Switchable live from the top bar theme menu, with independent custom background 
 
 ### Prerequisites
 - Windows 10 / 11 (Administrator privileges recommended for SMBus/NVAPI hardware access)
-- **OpenRGB** with **SDK Server** enabled (default port `6742`)
-- **Python 3.12** with dependencies (`openrgb-python`, `pycaw`, `comtypes`, `soundcard`, `numpy`, `pillow`, `qrcode`)
+- Internet access for the first-time online setup (downloads Python 3.12 if absent, PyPI packages, OpenRGB, LibreHardwareMonitor DLLs, and PawnIO driver)
 
-### Installation & Launch
-1. Run the setup script (installs offline/local Python dependencies if present):
+### Online Installation & First Launch (Recommended)
+1. Double-click **`install_webrgb_online.bat`** (auto-elevates to Administrator), or run in PowerShell:
    ```powershell
-   .\install_webrgb.ps1
+   .\install_webrgb_online.ps1
    ```
-2. Launch OpenRGB SDK Server and the WebRGB bridge together:
-   - Double-click **`start_rgb.bat`**, or run in an elevated PowerShell:
-     ```powershell
-     .\start_rgb.ps1
-     ```
-   - For console debugging:
-     ```powershell
-     .\start_rgb.ps1 -DebugMode
-     ```
-3. Open your browser at `http://127.0.0.1:8181/`.
+   The online installer automatically handles:
+   - **Python 3.12.10** (downloads from `python.org` / Tsinghua mirror if Python 3.11+ is missing)
+   - **Python Dependencies** (`openrgb-python`, `pycaw`, `comtypes`, `soundcard`, `numpy`, `pillow`, `qrcode`, `pythonnet` via `pip` with mirror fallback)
+   - **OpenRGB Windows 64-bit** (downloads latest release into `OpenRGB Windows 64-bit\`)
+   - **LibreHardwareMonitor DLLs** (downloads & extracts required runtime DLLs into `LibreHardwareMonitor\`)
+   - **PawnIO Driver** (downloads & silently installs `PawnIO_setup.exe` for DRAM/SMBus access)
+   - **Firewall & Launch**: Opens inbound TCP `8181` and starts OpenRGB + WebRGB
+
+   Optional flags:
+   - `.\install_webrgb_online.ps1 -NoStart` — install only without launching
+   - `.\install_webrgb_online.ps1 -UseMirror` — prefer Tsinghua mirror for Python & PyPI
+
+### Daily Launch
+1. Double-click **`start_rgb.bat`**, or run in an elevated PowerShell:
+   ```powershell
+   .\start_rgb.ps1
+   ```
+   - For console debugging: `.\start_rgb.ps1 -DebugMode`
+   - Skip launching OpenRGB: `.\start_rgb.ps1 -NoOpenRGB`
+2. Open your browser at `http://127.0.0.1:8181/`.
 
 ---
 
@@ -80,10 +89,10 @@ Switchable live from the top bar theme menu, with independent custom background 
 | `keyboard_control.py` | VIA HID keyboard lighting integration |
 | `mouse_battery.py` | Logitech HID++ mouse battery reader |
 | `lhm_direct.py` | Direct LibreHardwareMonitor sensor bridge |
-| `start_rgb.ps1` / `start_rgb.bat` | Windows elevated launcher for OpenRGB + WebRGB |
-| `install_webrgb.ps1` | Environment & dependency setup script |
+| `install_webrgb_online.bat` / `.ps1` | Online one-click installer (Python, pip, OpenRGB, LHM, PawnIO) |
+| `start_rgb.bat` / `.ps1` | Windows elevated launcher for OpenRGB + WebRGB |
+| `uninstall_webrgb.bat` / `.ps1` | Uninstaller script |
 | `config.ini` | Persisted lighting, UI theme/background, music sync, and app preferences |
-| `UI_DESIGN.md` | Detailed UI design system & multi-theme specification |
 
 ---
 
