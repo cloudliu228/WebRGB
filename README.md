@@ -1,5 +1,7 @@
 # WebRGB
 
+> **Language**: English | [中文](README.zh-CN.md)
+
 [![Powered by OpenRGB](https://img.shields.io/badge/Powered%20by-OpenRGB-6558f5?style=flat-square)](https://openrgb.org/)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078d4?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square)
