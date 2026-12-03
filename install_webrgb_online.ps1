@@ -311,11 +311,22 @@ if (-not (Test-Path -LiteralPath $OpenRGB)) {
 }
 if (-not (Test-Path -LiteralPath $LhmDll)) {
     Write-Host '  LibreHardwareMonitorLib.dll missing -> downloading from GitHub...' -ForegroundColor Yellow
-    $lhmZip = Join-Path $env:TEMP 'LibreHardwareMonitor-net472.zip'
+    $lhmZip = Join-Path $env:TEMP 'LibreHardwareMonitor.zip'
     $lhmTmp = Join-Path $env:TEMP 'lhm_extract'
-    $lhmUrls = @(
-        'https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest/download/LibreHardwareMonitor-net472.zip'
-    )
+    $lhmUrls = @()
+    try {
+        $lhmRel = Invoke-RestMethod -Uri 'https://api.github.com/repos/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest' -Headers @{ 'User-Agent' = 'WebRGB-Installer' } -TimeoutSec 15
+        $matchedAsset = $lhmRel.assets | Where-Object { $_.name -match '^LibreHardwareMonitor(-net4\d+)?\.zip$' } | Select-Object -First 1
+        if (-not $matchedAsset) {
+            $matchedAsset = $lhmRel.assets | Where-Object { $_.name -match '\.zip$' -and $_.name -notmatch 'NET\.\d+' } | Select-Object -First 1
+        }
+        if ($matchedAsset -and $matchedAsset.browser_download_url) {
+            $lhmUrls += $matchedAsset.browser_download_url
+        }
+    } catch { }
+    $lhmUrls += 'https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest/download/LibreHardwareMonitor.zip'
+    $lhmUrls += 'https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest/download/LibreHardwareMonitor-net472.zip'
+    $lhmUrls = @($lhmUrls | Select-Object -Unique)
     if (Download-WithFallback -Urls $lhmUrls -OutFile $lhmZip -Label 'LibreHardwareMonitor') {
         try {
             if (Test-Path -LiteralPath $lhmTmp) { Remove-Item -LiteralPath $lhmTmp -Recurse -Force }
