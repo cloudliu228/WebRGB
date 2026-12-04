@@ -660,10 +660,23 @@ input[type=color]::-webkit-color-swatch { border: none; border-radius: 0; }
 .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .metric {
   position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 160px;
-  border-radius: 14px;
+  border-radius: 18px;
   background-color: var(--surface-2);
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 39px, var(--grid) 39px, var(--grid) 40px);
+  background-image:
+    radial-gradient(120% 85% at 80% 100%, var(--metric-glow, rgba(79,70,229,0.10)) 0%, transparent 65%),
+    linear-gradient(155deg, rgba(255,255,255,0.06) 0%, transparent 45%),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 39px, var(--grid) 39px, var(--grid) 40px);
   border: 1px solid var(--line);
+  box-shadow: 0 10px 28px -16px rgba(15,23,42,0.28), inset 0 1px 0 rgba(255,255,255,0.14);
+}
+[data-theme="dark"] .metric {
+  background-color: #11141B;
+  background-image:
+    radial-gradient(120% 85% at 80% 100%, var(--metric-glow, rgba(51,222,156,0.13)) 0%, rgba(17,20,27,0) 68%),
+    linear-gradient(145deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.03) 100%),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 39px, rgba(255,255,255,0.035) 39px, rgba(255,255,255,0.035) 40px);
+  border-color: rgba(255,255,255,0.12);
+  box-shadow: 0 14px 32px -14px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .metric .m-top { position: absolute; top: 0; left: 0; right: 0; z-index: 20; padding: 13px 16px 18px; pointer-events: none; }
 .metric .m-label { font-size: 12px; color: var(--muted); font-weight: 600; line-height: 16px; letter-spacing: .3px; text-shadow: 0 0 6px var(--surface-2), 0 0 2px var(--surface-2); }
@@ -673,7 +686,7 @@ input[type=color]::-webkit-color-swatch { border: none; border-radius: 0; }
   text-shadow: 0 0 10px var(--surface-2), 0 0 3px var(--surface-2);
 }
 .metric .m-unit { font-size: 14px; color: var(--muted); font-weight: 600; font-family: 'GeForce', "Segoe UI", system-ui, sans-serif; margin-left: 4px; text-shadow: 0 0 6px var(--surface-2); }
-.spark-wrap { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
+.spark-wrap { position: absolute; inset: 0; z-index: 10; overflow: hidden; cursor: crosshair; touch-action: pan-y; }
 .spark-wrap canvas.spark { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ---------- GPU 超频 ---------- */
@@ -2024,7 +2037,16 @@ html[data-skin="material"]:root .dev-badge {
   font-weight: 500;
 }
 
-/* ---------- 5. tabs (M3 elevated segmented pill + active indicator) ---------- */
+.tab-highlight {
+  display: none;
+}
+
+/* ---------- 5. tabs (M3 + Graphite elevated segmented pill + morphing highlight) ---------- */
+html[data-skin="material"]:root .tabs,
+html[data-skin="graphite"]:root .tabs {
+  position: relative;
+  overflow: hidden;
+}
 html[data-skin="material"]:root .tabs {
   background: var(--md-surface-lowest);
   border: 1px solid var(--md-card-border);
@@ -2033,27 +2055,71 @@ html[data-skin="material"]:root .tabs {
   gap: 4px;
   box-shadow: var(--md-elev-1);
 }
+html[data-skin="material"]:root .tab-highlight,
+html[data-skin="graphite"]:root .tab-highlight {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 5px;
+  height: calc(100% - 10px);
+  border-radius: calc(var(--r) - 4px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width, background-color;
+}
+html[data-skin="graphite"]:root .tab-highlight {
+  top: 4px;
+  height: calc(100% - 8px);
+}
+html[data-skin="graphite"][data-theme="light"] .tab-highlight {
+  background-image: linear-gradient(180deg, rgba(255,255,255,.90) 0%, rgba(248,250,255,.80) 100%);
+  box-shadow: 0 0 0 1px rgba(72,84,152,.18), 0 4px 12px -4px rgba(52,62,138,.22), inset 0 1px 0 #fff;
+}
+html[data-skin="graphite"][data-theme="dark"] .tab-highlight {
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.10), 0 4px 12px -4px rgba(0,0,0,.45);
+}
+html[data-skin="graphite"][data-theme="light"] .tab[data-tab="gpu"] {
+  --tab-c: #A84805;
+}
+html[data-skin="material"]:root .tab,
+html[data-skin="graphite"]:root .tab {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: none;
+  will-change: transform, color;
+}
 html[data-skin="material"]:root .tab {
   color: var(--md-on-surface-variant);
   border-radius: calc(var(--r) - 4px);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: .1px;
-  transition: background-color 200ms var(--md-ease), color 200ms var(--md-ease);
+}
+html[data-skin="material"]:root .tab-label,
+html[data-skin="graphite"]:root .tab-label {
+  display: inline-block;
 }
 html[data-skin="material"]:root .tab:hover:not(.sel) {
   color: var(--md-on-surface);
-  background: var(--md-surface-low);
+  background: transparent;
 }
-html[data-skin="material"]:root .tabs .tab.sel {
+html[data-skin="graphite"]:root .tab:hover:not(.sel) {
+  background: transparent;
+}
+html[data-skin="material"]:root .tabs .tab.sel,
+html[data-skin="graphite"]:root .tabs .tab.sel,
+html[data-skin="graphite"][data-theme="light"] .tabs .tab.sel,
+html[data-skin="graphite"][data-theme="dark"] .tabs .tab.sel {
   color: var(--tab-c, var(--md-primary));
-  background: color-mix(in srgb, var(--tab-c, var(--md-primary)) 13%, #FFFFFF);
+  background: transparent;
   box-shadow: none;
 }
-html[data-skin="material"]:root .tabs .tab.sel::after {
-  left: 50%; width: 32px; margin-left: -16px; bottom: 2px; height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--tab-c, var(--md-primary));
+html[data-skin="material"]:root .tabs .tab.sel::after,
+html[data-skin="graphite"]:root .tabs .tab.sel::after {
+  display: none;
 }
 
 /* ---------- 6. modes (tonal container tiles → primary-container / live color) ---------- */
@@ -2537,7 +2603,7 @@ html:root .tabs .tab.sel::after  { background: var(--tab-c); }
        排除深色主题 / Material / TE / Fluent 皮肤; 选中项仍用各自的身份色。 */
 html:root:not([data-theme="dark"]):not([data-skin="material"]):not([data-skin="te"]):not([data-skin="fluent"]):not([data-skin="endfield"]) .tabs .tab:not(.sel),
 html:root:not([data-theme="dark"]):not([data-skin="material"]):not([data-skin="te"]):not([data-skin="fluent"]):not([data-skin="endfield"]) .tabs .tab:not(.sel):hover {
-  color: #fff !important;
+  color: #fff;
   text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 0 6px rgba(0,0,0,.30);
 }
 
@@ -2776,13 +2842,23 @@ html[data-skin="te"]:root .tab {
   color: #5c5c55 !important; font-size: 13px !important; font-weight: 800 !important; letter-spacing: 1px !important;
   background: linear-gradient(180deg,#eee 0%,#dcdcd7 100%) !important;
   border: 1px solid #a8a8a1 !important;
-  box-shadow: 0 2px 0 #9d9d96, inset 0 1px 0 rgba(255,255,255,.8), var(--te-proj) !important;
+  transform: translateY(calc(var(--te-press, 0) * 2px));
+  box-shadow:
+    0 calc((1 - var(--te-press, 0)) * 2px) 0 #9d9d96,
+    inset 0 1px 0 rgba(255,255,255, calc(.8 - var(--te-press, 0) * .45)),
+    inset 0 calc(var(--te-press, 0) * 2px) calc(var(--te-press, 0) * 4px) rgba(0,0,0, calc(var(--te-press, 0) * .22)),
+    var(--te-proj) !important;
+  will-change: transform;
 }
 html[data-skin="te"]:root .tab.sel {
   color: #fff !important;
   background: linear-gradient(180deg,#ff6a2a,#e33d08) !important;
   border-color: #b52f05 !important;
-  box-shadow: 0 2px 0 #9c2c06, inset 0 1px 0 rgba(255,255,255,.35), var(--te-proj) !important;
+  box-shadow:
+    0 calc((1 - var(--te-press, 0)) * 2px) 0 #9c2c06,
+    inset 0 1px 0 rgba(255,255,255, calc(.35 - var(--te-press, 0) * .20)),
+    inset 0 calc(var(--te-press, 0) * 2px) calc(var(--te-press, 0) * 4px) rgba(0,0,0, calc(var(--te-press, 0) * .25)),
+    var(--te-proj) !important;
 }
 html[data-skin="te"]:root .tab.sel::after {
   width: 14px !important; height: 2px !important; bottom: 3px !important; border-radius: 0 !important;
@@ -5049,10 +5125,39 @@ html[data-skin="endfield"]:root .theme-opt-mark { border-radius: 0; }
 }
 .theme-opt[data-skin="endfield"].sel { box-shadow: inset 0 0 0 1.5px #161616; }
 .theme-opt[data-skin="endfield"] .theme-opt-mark { background: #FFFA00; color: #161616; }
+
+/* ---------- Blur-Scale Modal Dialog (仅第 1/2 套石墨主题) ---------- */
+html[data-skin="graphite"]:root .settings-overlay {
+  animation: none !important;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-skin="graphite"]:root .settings-window {
+  animation: none !important;
+  transform-origin: center center;
+  touch-action: pan-y;
+}
+html[data-skin="graphite"]:root .wrap {
+  transform-origin: center top;
+}
+
+/* ---------- 音乐同步 · 底部声波极光监听光弧 (Listening Aurora Edge Glow) ---------- */
+#auroraEdgeCanvas {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  width: 100%; height: clamp(110px, 16vh, 160px);
+  z-index: 900; pointer-events: none;
+  opacity: 0; transition: opacity .35s ease;
+}
+#auroraEdgeCanvas.active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  #auroraEdgeCanvas { display: none !important; }
+}
 </style>
 </head>
 <body>
 <div id="bgLayer" aria-hidden="true"></div>
+<canvas id="auroraEdgeCanvas" aria-hidden="true"></canvas>
 <div class="blob" style="top:-160px;left:-100px;width:560px;height:560px;background:radial-gradient(circle,#f9a8d4,transparent 68%);opacity:.45;"></div>
 <div class="blob" style="top:18%;right:-140px;width:600px;height:600px;background:radial-gradient(circle,#818cf8,transparent 68%);animation-delay:-5s;opacity:.4;"></div>
 <div class="blob" style="bottom:-180px;left:22%;width:640px;height:640px;background:radial-gradient(circle,#7dd3fc,transparent 68%);animation-delay:-9s;opacity:.42;"></div>
@@ -5187,10 +5292,11 @@ html[data-skin="endfield"]:root .theme-opt-mark { border-radius: 0; }
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab sel" data-tab="light" data-i18n="tab.light">灯光控制</button>
-    <button class="tab" data-tab="cpu" data-i18n="tab.cpu">CPU&amp;主板</button>
-    <button class="tab" data-tab="gpu" data-i18n="tab.gpu">GPU</button>
+  <div class="tabs" id="mainTabs">
+    <div class="tab-highlight" id="tabHighlight" aria-hidden="true"></div>
+    <button class="tab sel" data-tab="light"><span class="tab-label" data-i18n="tab.light">灯光控制</span></button>
+    <button class="tab" data-tab="cpu"><span class="tab-label" data-i18n="tab.cpu">CPU&amp;主板</span></button>
+    <button class="tab" data-tab="gpu"><span class="tab-label" data-i18n="tab.gpu">GPU</span></button>
   </div>
 
   <div id="tab-light">
@@ -6092,6 +6198,7 @@ function refreshScreenSyncButton() {
     if (img) img.style.filter = "";
   }
 }
+
 function startScreenSyncPolling() {
   stopScreenSyncPolling();
   if (state.mode !== "Screen Sync") return;
@@ -6114,6 +6221,7 @@ function stopScreenSyncPolling() {
     if (img) img.style.filter = "";
   }
 }
+
 
 // ---- 音乐同步按钮: 实时反映当前音量律动色 ----
 let _musicColorState = null;      // [r,g,b] 最近一次后端音量调制下发色
@@ -6144,6 +6252,7 @@ function refreshMusicSyncButton() {
     if (img) img.style.filter = "";
   }
 }
+
 // 翻色联动设备: 勾选项与键盘共用同一个动态阈值(后端 _MS_FLIP_SCOPE)
 function _flipScopeList() {
   const box = document.getElementById("flipScopeChips");
@@ -6202,6 +6311,7 @@ function startMusicSyncPolling() {
   stopMusicSyncPolling();
   if (state.mode !== "Music Sync") return;
   refreshMusicSyncButton();
+  if (typeof _auroraEdgeGlow !== "undefined") _auroraEdgeGlow.start();
   // 高频独立刷新(120ms): 让按钮动画更跟手流畅, 不绑定真实灯光刷新率
   _musicPollTimer = setInterval(() => {
     fetch("/api/music_color").then(r => r.json()).then(d => {
@@ -6227,6 +6337,7 @@ function startMusicSyncPolling() {
   }, 120);
 }
 function stopMusicSyncPolling() {
+  if (typeof _auroraEdgeGlow !== "undefined") _auroraEdgeGlow.stop();
   if (_musicPollTimer) { clearInterval(_musicPollTimer); _musicPollTimer = null; }
   _musicColorState = null;
   const kw = document.getElementById("kbThreshWrap");
@@ -6248,6 +6359,280 @@ function stopMusicSyncPolling() {
     if (img) img.style.filter = "";
   }
 }
+
+
+// ---- 音乐同步 · 底部声波极光监听光弧 (Listening Aurora Edge Glow) ----
+// 完整保留 listening-aurora-edge-glow.tsx 的 LOOP=5.0、指数平滑参数与 5 层极光着色器，
+// 仅在 Music Sync 模式下沿浏览器底边透明叠加渲染，零外部依赖。
+const _auroraEdgeGlow = (() => {
+  const canvas = document.getElementById("auroraEdgeCanvas");
+  if (!canvas) return { start() {}, stop() {} };
+
+  const LOOP = 5.0;
+  const TAU = Math.PI * 2;
+  const VS = "attribute vec2 a_pos; void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }";
+  const FS = `
+    precision highp float;
+    uniform vec2  res;
+    uniform float ph;
+    uniform float energy;
+    uniform float touchx;
+    uniform float tapAge;
+    uniform float pxScale;
+    uniform vec3  u_bgCol;
+    uniform vec3  u_fgCol;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    void main() {
+      float w = max(res.x, 1.0);
+      float x = (gl_FragCoord.x - 0.5 * w) / w;
+      float y = gl_FragCoord.y / w;
+
+      // 直接由实时音乐能量驱动 voice (0=静音待机, 1+=强节拍)
+      float voice = clamp(energy * 1.45, 0.0, 1.8);
+      float breath = 0.5 + 0.5 * sin(2.0 * ph - 0.6);
+      float idle = 1.0 - clamp(energy * 3.0, 0.0, 1.0);
+
+      float cx = touchx + 0.012 * sin(2.0 * ph) * (0.25 + 0.75 * clamp(energy, 0.0, 1.0));
+      float xc = x - cx;
+
+      // 声波扰动的底部地平线 (振幅严格随实时音乐能量起伏)
+      float win = exp(-xc * xc / 0.045);
+      float wave = sin(xc * 21.0 - 4.0 * ph) * 0.55
+                 + sin(xc * 37.0 + 7.0 * ph + 1.0) * 0.30
+                 + sin(xc * 13.0 + 3.0 * ph + 2.1) * 0.40;
+      float yl = 0.006 + win * voice * 0.015 * wave + 0.0025 * sin(x * 5.0 + ph) * (0.3 + voice);
+      yl += 0.014 * win * voice;
+      float d = y - yl;
+      float up = step(0.0, d);
+      float edge = exp(-x * x / 0.14);
+
+      // 按下 / 强节拍涟漪
+      float ring = 0.0;
+      if (tapAge < 3.0) {
+        float r = tapAge * 0.55;
+        float a = exp(-tapAge * 1.9);
+        float q = abs(xc) - r;
+        ring = a * exp(-q * q / 0.0016);
+      }
+
+      vec3 col = vec3(0.0);
+      vec3 bgAccent = mix(vec3(0.05, 0.22, 0.62), u_bgCol, 0.82);
+      vec3 fgAccent = mix(vec3(0.10, 0.85, 0.72), u_fgCol, 0.88);
+
+      // 1. 宽幅雾带
+      float sig = 0.014 + 0.040 * exp(-xc * xc / 0.036) * (0.25 + 1.05 * voice + 0.15 * idle * breath);
+      float band = exp(-d * d / (2.0 * sig * sig));
+      vec3 bandCol = mix(bgAccent, fgAccent, exp(-xc * xc / 0.025) * clamp(0.25 + voice * 0.75, 0.0, 1.0));
+      col += bandCol * band * exp(-x * x / 0.18) * (0.22 + 0.75 * voice);
+
+      // 2. 向上的极光帘幕
+      float cur = 0.55 + 0.25 * sin(x * 17.0 + 2.0 * ph + 1.5 * sin(x * 7.0 - 3.0 * ph))
+                       + 0.20 * sin(x * 41.0 - 5.0 * ph + 0.8);
+      float h = (0.008 + 0.072 * voice * win + 0.010 * idle * breath * win) * (0.55 + cur);
+      float aur = up * exp(-max(d, 0.0) / max(h, 0.002)) + (1.0 - up) * exp(min(d, 0.0) / 0.018);
+      vec3 aurCol = mix(fgAccent, bgAccent, clamp(d / 0.07, 0.0, 1.0));
+      col += aurCol * aur * exp(-xc * xc / 0.065) * (0.12 + 0.78 * voice + 0.08 * idle * breath);
+
+      // 3. 细亮发丝线
+      float line = exp(-abs(d) / 0.0052);
+      float sq = x - 0.33 * sin(2.0 * ph + 0.5);
+      float sweep = exp(-sq * sq / 0.004) * idle;
+      vec3 lineCol = mix(fgAccent, vec3(0.85, 0.96, 1.0), 0.45);
+      col += lineCol * line * exp(-x * x / 0.095) * (0.16 + 0.72 * voice + 0.6 * sweep + 1.4 * ring);
+      col += fgAccent * exp(-d * d / 0.00012) * (0.35 * sweep + 0.9 * ring) * edge;
+
+      // 4. 光核
+      float sx = 0.055 + 0.042 * voice + 0.010 * idle * breath;
+      float sy = 0.009 + 0.016 * voice + 0.003 * idle * breath;
+      float dyc = d - 0.004 * voice;
+      float core = exp(-(xc * xc) / (sx * sx) - (dyc * dyc) / (sy * sy));
+      float hot = exp(-(xc * xc) / (sx * sx * 0.16) - (dyc * dyc) / (sy * sy * 0.22));
+      float gain = 0.28 + 1.05 * voice + 0.20 * idle * breath + 0.5 * ring;
+      col += fgAccent * core * gain;
+      col += mix(fgAccent, vec3(1.0), 0.78) * hot * (0.25 + 1.05 * voice + 0.20 * idle * breath);
+
+      // 5. 环境光晕
+      float halo = exp(-(xc * xc) / 0.11 - (d * d) / 0.014);
+      col += mix(bgAccent, fgAccent, 0.4) * 0.38 * halo * (0.20 + 0.85 * voice);
+
+      // 色调映射
+      col = 1.0 - exp(-col * 1.25);
+      col = pow(max(col, vec3(0.0)), vec3(0.92));
+
+      // 顶部平滑淡出, 避免画布上边缘切线
+      float topFade = smoothstep(res.y / w, res.y / w * 0.52, y);
+      col *= topFade;
+
+      // 逐帧抖动 (±0.5/255)
+      col += (hash21(floor(gl_FragCoord.xy * pxScale) + fract(ph) * 91.7) - 0.5) / 255.0;
+      col = clamp(col, 0.0, 1.0);
+      float alpha = clamp(max(col.r, max(col.g, col.b)) * 1.18, 0.0, 1.0);
+      gl_FragColor = vec4(col * alpha, alpha);
+    }
+  `;
+
+  let gl = null, prog = null, locs = null, dpr = 1;
+  let active = false, rafId = 0, t0 = 0, lastTs = 0;
+  let pressed = false, targetX = 0, touchX = 0, energy = 0, tapTime = -100;
+
+  function initGL() {
+    if (gl) return true;
+    gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return false;
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+    }
+    const vs = compile(gl.VERTEX_SHADER, VS);
+    const fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) { gl = null; return false; }
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const aPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    locs = {
+      res: gl.getUniformLocation(prog, "res"),
+      ph: gl.getUniformLocation(prog, "ph"),
+      energy: gl.getUniformLocation(prog, "energy"),
+      touchx: gl.getUniformLocation(prog, "touchx"),
+      tapAge: gl.getUniformLocation(prog, "tapAge"),
+      pxScale: gl.getUniformLocation(prog, "pxScale"),
+      bgCol: gl.getUniformLocation(prog, "u_bgCol"),
+      fgCol: gl.getUniformLocation(prog, "u_fgCol"),
+    };
+    return true;
+  }
+
+  function resize() {
+    if (!gl) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * dpr));
+    const h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+
+  let prevMusicFrac = 0;
+  let bgRgb = [0.06, 0.72, 0.90];
+  let fgRgb = [0.22, 0.56, 0.98];
+
+  function hexToRgb01(hex) {
+    if (!hex || typeof hex !== "string" || hex[0] !== "#" || hex.length < 7) return null;
+    const v = parseInt(hex.slice(1, 7), 16);
+    if (Number.isNaN(v)) return null;
+    return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+  }
+
+  function frame(ts) {
+    if (!active) { rafId = 0; return; }
+    if (!t0) { t0 = ts; lastTs = ts; }
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    const elapsed = (ts - t0) / 1000;
+
+    // 保留参考实现指数平滑参数: touchX (12 / 4), energy (pressed 9 / 2.5，音乐驱动 16 / 6.5)
+    const goalX = pressed ? targetX : 0;
+    touchX += (goalX - touchX) * (1 - Math.exp(-dt * (pressed ? 12 : 4)));
+    const musicFrac = (_musicColorState && typeof _musicColorState.frac === "number") ? _musicColorState.frac : 0;
+    if (!pressed && (musicFrac - prevMusicFrac) > 0.25 && (elapsed - tapTime) > 0.35) {
+      tapTime = elapsed;
+    }
+    prevMusicFrac = musicFrac;
+    const goalE = pressed ? 1.0 : Math.min(1.0, Math.max(0, musicFrac));
+    const energyRate = pressed ? 9 : (goalE > energy ? 16 : 6.5);
+    energy += (goalE - energy) * (1 - Math.exp(-dt * energyRate));
+
+    const targetBg = (_musicColorState && Array.isArray(_musicColorState.bg) && _musicColorState.bg.length >= 3)
+      ? [_musicColorState.bg[0] / 255, _musicColorState.bg[1] / 255, _musicColorState.bg[2] / 255]
+      : (hexToRgb01(typeof colorEl !== "undefined" && colorEl ? colorEl.value : "") || [0.06, 0.72, 0.90]);
+    const targetFg = (_musicColorState && Array.isArray(_musicColorState.fg) && _musicColorState.fg.length >= 3)
+      ? [_musicColorState.fg[0] / 255, _musicColorState.fg[1] / 255, _musicColorState.fg[2] / 255]
+      : (hexToRgb01(typeof c2El !== "undefined" && c2El ? c2El.value : "") || [0.22, 0.56, 0.98]);
+    const colAlpha = 1 - Math.exp(-dt * 8);
+    for (let i = 0; i < 3; i++) {
+      bgRgb[i] += (targetBg[i] - bgRgb[i]) * colAlpha;
+      fgRgb[i] += (targetFg[i] - fgRgb[i]) * colAlpha;
+    }
+
+    const ph = ((elapsed % LOOP) / LOOP) * TAU;
+    const tapAge = Math.min(elapsed - tapTime, 10.0);
+
+    resize();
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(locs.res, canvas.width, canvas.height);
+    gl.uniform1f(locs.ph, ph);
+    gl.uniform1f(locs.energy, energy);
+    gl.uniform1f(locs.touchx, touchX);
+    gl.uniform1f(locs.tapAge, tapAge);
+    gl.uniform1f(locs.pxScale, dpr);
+    gl.uniform3f(locs.bgCol, bgRgb[0], bgRgb[1], bgRgb[2]);
+    gl.uniform3f(locs.fgCol, fgRgb[0], fgRgb[1], fgRgb[2]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // 底边手势牵引与点击涟漪 (不拦截控件点击)
+  function updateTargetX(clientX) {
+    const nx = clientX / Math.max(window.innerWidth, 1) - 0.5;
+    targetX = Math.max(-0.3, Math.min(0.3, (nx / 0.56) * 0.8));
+  }
+  window.addEventListener("pointerdown", (e) => {
+    if (!active || e.button !== 0) return;
+    if (e.clientY < window.innerHeight - 160) return;
+    if (e.target.closest("button, input, select, a, label, .mode, .tg, .color-bar")) return;
+    if (!pressed && lastTs) tapTime = (lastTs - t0) / 1000;
+    pressed = true;
+    updateTargetX(e.clientX);
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (pressed && active) updateTargetX(e.clientX);
+  });
+  window.addEventListener("pointerup", () => { pressed = false; });
+  window.addEventListener("pointercancel", () => { pressed = false; });
+
+  return {
+    start() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (!initGL()) return;
+      if (!active) {
+        active = true;
+        t0 = 0; lastTs = 0;
+        canvas.classList.add("active");
+        rafId = requestAnimationFrame(frame);
+      }
+    },
+    stop() {
+      active = false;
+      pressed = false;
+      canvas.classList.remove("active");
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    },
+  };
+})();
 
 // 从后端恢复音乐同步双色到拾色器(启动恢复/切换回音乐同步时调用)
 async function loadMusicColors() {
@@ -6947,14 +7332,238 @@ const autostartHint = document.getElementById("autostartHint");
 const hideConsoleToggle = document.getElementById("hideConsoleToggle");
 const hideConsoleHint = document.getElementById("hideConsoleHint");
 
+const _wrapEl = document.querySelector(".wrap");
+const _bgLayerEl = document.getElementById("bgLayer");
+const _floatPanelEl = document.getElementById("floatPanel");
+// 脱离 .wrap: 避免 .wrap 缩放(transform)时把 position:fixed 的顶栏和全屏遮罩限死在 760px 框内
+if (_floatPanelEl && _wrapEl && _floatPanelEl.parentElement === _wrapEl) {
+  document.body.insertBefore(_floatPanelEl, _wrapEl);
+}
+if (settingsOverlay && _wrapEl && settingsOverlay.parentElement === _wrapEl) {
+  document.body.appendChild(settingsOverlay);
+}
+
+// Blur-Scale Modal Dialog 物理弹簧动效 (仅作用于第 1/2 套石墨主题, 对应 blur-scale-modal-dialog.tsx)
+const _blurScaleModal = (() => {
+  function swiftSpring(response, dampingFraction) {
+    const omega = (2 * Math.PI) / response;
+    return {
+      stiffness: omega * omega,
+      damping: 2 * dampingFraction * omega,
+      restDisp: 0.0005,
+      restVel: 0.0005,
+    };
+  }
+  const SPRING_PRESENT  = swiftSpring(0.52, 0.68);
+  const SPRING_DEPTH_IN = swiftSpring(0.60, 1.0);
+  const SPRING_DISMISS  = swiftSpring(0.42, 1.0);
+  const SPRING_SETTLE   = swiftSpring(0.42, 0.78);
+
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const soften = (v, limit) => {
+    const s = v < 0 ? -1 : 1;
+    const a = Math.abs(v);
+    return s * limit * (1 - 1 / ((a / limit) * 0.55 + 1));
+  };
+
+  function makeChannel(initial) {
+    return { val: initial, vel: 0, target: initial, spring: SPRING_SETTLE, active: false };
+  }
+  const ch = {
+    presented: makeChannel(0),
+    depth: makeChannel(0),
+    dragX: makeChannel(0),
+    dragY: makeChannel(0),
+  };
+
+  let isOpen = false;
+  let rafId = 0;
+  let lastTs = 0;
+  let dragging = false;
+
+  const isGraphite = () =>
+    document.documentElement.dataset.skin === "graphite" &&
+    !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function setSpring(c, target, spring) {
+    c.target = target;
+    c.spring = spring;
+    c.active = true;
+  }
+
+  function stepChannel(c, dt) {
+    if (!c.active) return false;
+    const subDt = 1 / 120;
+    let rem = dt;
+    while (rem > 0) {
+      const h = rem > subDt ? subDt : rem;
+      const force = -c.spring.stiffness * (c.val - c.target) - c.spring.damping * c.vel;
+      c.vel += force * h;
+      c.val += c.vel * h;
+      rem -= h;
+    }
+    if (Math.abs(c.val - c.target) < c.spring.restDisp && Math.abs(c.vel) < c.spring.restVel) {
+      c.val = c.target;
+      c.vel = 0;
+      c.active = false;
+      return false;
+    }
+    return true;
+  }
+
+  function clearInlineStyles() {
+    settingsOverlay.style.background = "";
+    settingsOverlay.style.backdropFilter = "";
+    settingsOverlay.style.webkitBackdropFilter = "";
+    settingsOverlay.style.pointerEvents = "";
+    settingsWindow.style.transform = "";
+    settingsWindow.style.opacity = "";
+  }
+
+  function applyFrame() {
+    const dragProgress = clamp01(ch.dragY.val / 240);
+    const effDepth = ch.depth.val * (1 - 0.55 * dragProgress);
+    const d01 = clamp01(effDepth);
+
+    const blurPx = (18 * d01).toFixed(2);
+    const satPct = (100 + 40 * d01).toFixed(0);
+    settingsOverlay.style.backdropFilter = `blur(${blurPx}px) saturate(${satPct}%)`;
+    settingsOverlay.style.webkitBackdropFilter = `blur(${blurPx}px) saturate(${satPct}%)`;
+    settingsOverlay.style.background = `rgba(9, 10, 33, ${(0.24 * d01).toFixed(4)})`;
+
+    const baseScale = 0.92 + 0.08 * ch.presented.val;
+    const dragScale = 1 - 0.06 * dragProgress;
+    const s = (baseScale * dragScale).toFixed(5);
+    settingsWindow.style.transform = `translate3d(${ch.dragX.val.toFixed(2)}px, ${ch.dragY.val.toFixed(2)}px, 0) scale(${s})`;
+    settingsWindow.style.opacity = clamp01(ch.presented.val).toFixed(4);
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+
+    const a = stepChannel(ch.presented, dt);
+    const b = stepChannel(ch.depth, dt);
+    const c = stepChannel(ch.dragX, dt);
+    const d = stepChannel(ch.dragY, dt);
+    applyFrame();
+
+    if (a || b || c || d || dragging) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+      lastTs = 0;
+      if (!isOpen) {
+        settingsOverlay.style.display = "none";
+        clearInlineStyles();
+      }
+    }
+  }
+
+  function startLoop() {
+    if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  // 下拉手势关闭 (minDistance=8, far>110, flung: dy + vy*0.25 > 260)
+  let pId = null, startX = 0, startY = 0, lastY = 0, lastTime = 0, vy = 0, activeDrag = false;
+  settingsWindow.addEventListener("pointerdown", (e) => {
+    if (!isOpen || !isGraphite() || e.button !== 0) return;
+    if (e.target.closest("button, input, select, a, label, .bg-drop")) return;
+    pId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    lastY = e.clientY;
+    lastTime = performance.now();
+    vy = 0;
+    activeDrag = false;
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (pId === null || e.pointerId !== pId) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!activeDrag) {
+      if (Math.hypot(dx, dy) < 8) return;
+      activeDrag = true;
+      dragging = true;
+      ch.dragX.active = false;
+      ch.dragY.active = false;
+    }
+    const now = performance.now();
+    const dt = (now - lastTime) / 1000;
+    if (dt > 0.002) vy = (e.clientY - lastY) / dt;
+    lastY = e.clientY;
+    lastTime = now;
+    ch.dragX.val = soften(dx, 46);
+    ch.dragY.val = dy > 0 ? dy * 0.86 : soften(dy, 46);
+    applyFrame();
+  });
+  function endDrag(e) {
+    if (pId === null || e.pointerId !== pId) return;
+    const dy = e.clientY - startY;
+    const wasDrag = activeDrag;
+    pId = null;
+    activeDrag = false;
+    dragging = false;
+    if (!wasDrag) return;
+    const far = dy > 110;
+    const flung = dy + vy * 0.25 > 260;
+    if (far || flung) {
+      closeSettings();
+    } else {
+      setSpring(ch.dragX, 0, SPRING_SETTLE);
+      setSpring(ch.dragY, 0, SPRING_SETTLE);
+      startLoop();
+    }
+  }
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+
+  return {
+    open() {
+      if (!isGraphite()) {
+        clearInlineStyles();
+        settingsOverlay.style.display = "flex";
+        return;
+      }
+      isOpen = true;
+      ch.dragX.val = 0; ch.dragX.vel = 0; ch.dragX.target = 0; ch.dragX.active = false;
+      ch.dragY.val = 0; ch.dragY.vel = 0; ch.dragY.target = 0; ch.dragY.active = false;
+      setSpring(ch.presented, 1, SPRING_PRESENT);
+      setSpring(ch.depth, 1, SPRING_DEPTH_IN);
+      settingsOverlay.style.pointerEvents = "auto";
+      settingsOverlay.style.display = "flex";
+      applyFrame();
+      startLoop();
+    },
+    close() {
+      if (!isGraphite()) {
+        isOpen = false;
+        settingsOverlay.style.display = "none";
+        clearInlineStyles();
+        return;
+      }
+      if (!isOpen && settingsOverlay.style.display === "none") return;
+      isOpen = false;
+      settingsOverlay.style.pointerEvents = "none";
+      setSpring(ch.presented, 0, SPRING_DISMISS);
+      setSpring(ch.depth, 0, SPRING_DISMISS);
+      startLoop();
+    },
+  };
+})();
+
 function openSettings() {
-  settingsOverlay.style.display = "flex";
+  _blurScaleModal.open();
   loadAutostart();
   loadHideConsole();
   resetQrBox();
 }
 function closeSettings() {
-  settingsOverlay.style.display = "none";
+  _blurScaleModal.close();
 }
 svcSettings.onclick = openSettings;
 settingsClose.onclick = closeSettings;
@@ -7285,6 +7894,7 @@ function applyTheme(theme) {
   const next = SKIN_ORDER[(SKIN_ORDER.indexOf(th) + 1) % SKIN_ORDER.length];
   svcTheme.title = t("nav.themeTip", { cur: t("skin." + th), next: t("skin." + next) });
   renderThemeMenu(th);
+  if (window._morphTabPill) window._morphTabPill.syncSkin();
 }
 function applyLang(lang) {
   currentLang = (lang === "en") ? "en" : "zh";
@@ -7469,10 +8079,381 @@ function persistLastTab(tab) {
   }, 200);
 }
 
+// 主题 3 (Material 3) 灵动胶囊标签切换动效
+// 完整保留参考实现弹簧与缓动参数: sel(300, 25), press(520, 26), 4x sub-step Euler, stretch(3.2, max 20)
+const _morphTabPill = (() => {
+  const tabsEl = document.getElementById("mainTabs");
+  const hlEl = document.getElementById("tabHighlight");
+  const tabEls = tabsEl ? Array.from(tabsEl.querySelectorAll(".tab")) : [];
+  const TAB_ORDER = ["light", "cpu", "gpu"];
+
+  const sel = { x: 0, v: 0 };
+  let selT = 0;
+  const press = [{ x: 0, v: 0 }, { x: 0, v: 0 }, { x: 0, v: 0 }];
+  let rafId = 0;
+  let lastTs = 0;
+  let activeSkin = false;
+  let palette = null;
+
+  function clamp(v, a = 0, b = 1) {
+    return Math.min(Math.max(v, a), b);
+  }
+
+  function parseCssColor(str, fallback) {
+    if (!str) return fallback;
+    const s = str.trim();
+    if (s[0] === "#") {
+      const hex = s.length === 4
+        ? s[1] + s[1] + s[2] + s[2] + s[3] + s[3]
+        : s.slice(1, 7);
+      const n = parseInt(hex, 16);
+      if (!Number.isNaN(n)) return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+    const m = s.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+    if (m) return [parseFloat(m[1]) / 255, parseFloat(m[2]) / 255, parseFloat(m[3]) / 255];
+    return fallback;
+  }
+
+  function mixCss(a, b, t, alpha) {
+    const u = clamp(t);
+    const r = Math.round((a[0] + (b[0] - a[0]) * u) * 255);
+    const g = Math.round((a[1] + (b[1] - a[1]) * u) * 255);
+    const bl = Math.round((a[2] + (b[2] - a[2]) * u) * 255);
+    return `rgba(${r},${g},${bl},${Math.round(alpha * 1000) / 1000})`;
+  }
+
+  function stepSpring(s, target, k, c, dt) {
+    const h = dt / 4;
+    let px = s.x;
+    let pv = s.v;
+    for (let i = 0; i < 4; i++) {
+      const a = -k * (px - target) - c * pv;
+      pv += a * h;
+      px += pv * h;
+    }
+    s.x = px;
+    s.v = pv;
+  }
+
+  function readPalette() {
+    const cs = getComputedStyle(document.documentElement);
+    const skin = document.documentElement.dataset.skin;
+    const isDark = document.documentElement.dataset.theme === "dark";
+    let ink;
+    if (skin === "material") {
+      ink = parseCssColor(cs.getPropertyValue("--md-on-surface-variant"), [0.29, 0.27, 0.31]);
+    } else if (isDark) {
+      ink = parseCssColor(cs.getPropertyValue("--muted"), [0.61, 0.64, 0.71]);
+    } else {
+      ink = [1, 1, 1];
+    }
+    palette = {
+      ink,
+      tabs: [
+        parseCssColor(tabEls[0] ? getComputedStyle(tabEls[0]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-mode"), [0.40, 0.31, 0.64]),
+        parseCssColor(tabEls[1] ? getComputedStyle(tabEls[1]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-cpu"),  [0.25, 0.44, 0.75]),
+        parseCssColor(tabEls[2] ? getComputedStyle(tabEls[2]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-gpu"),  [0.54, 0.35, 0.00]),
+      ],
+    };
+  }
+
+  function render() {
+    if (!activeSkin || !tabsEl || !hlEl || tabEls.length < 3) return;
+    if (!palette) readPalette();
+
+    const p = clamp(sel.x, -0.035, 2.035);
+    const stretch = Math.min(Math.abs(sel.v) * 3.2, 20);
+
+    const x0 = tabEls[0].offsetLeft, w0 = tabEls[0].offsetWidth;
+    const x1 = tabEls[1].offsetLeft, w1 = tabEls[1].offsetWidth;
+    const x2 = tabEls[2].offsetLeft, w2 = tabEls[2].offsetWidth;
+
+    let bx, bw, colA, colB, ct;
+    if (p <= 1) {
+      bx = x0 + (x1 - x0) * p;
+      bw = w0 + (w1 - w0) * p;
+      colA = palette.tabs[0];
+      colB = palette.tabs[1];
+      ct = clamp(p);
+    } else {
+      const q = p - 1;
+      bx = x1 + (x2 - x1) * q;
+      bw = w1 + (w2 - w1) * q;
+      colA = palette.tabs[1];
+      colB = palette.tabs[2];
+      ct = clamp(q);
+    }
+
+    hlEl.style.width = `${Math.max(0, bw + stretch)}px`;
+    hlEl.style.transform = `translate3d(${bx - stretch / 2}px, 0, 0)`;
+    hlEl.style.backgroundColor = mixCss(colA, colB, ct, 0.13);
+
+    const pc = clamp(sel.x, 0, 2);
+    for (let i = 0; i < 3; i++) {
+      const active = clamp(1 - Math.abs(pc - i), 0, 1);
+      tabEls[i].style.transform = `scale(${1 + press[i].x})`;
+      tabEls[i].style.color = mixCss(palette.ink, palette.tabs[i], active, 1);
+    }
+  }
+
+  function tick(ts) {
+    if (!activeSkin) { rafId = 0; return; }
+    if (!lastTs) lastTs = ts;
+    const rawDt = clamp((ts - lastTs) / 1000, 0, 0.1);
+    const dt = Math.min(rawDt, 1 / 30);
+    lastTs = ts;
+
+    stepSpring(sel, selT, 300, 25, dt);
+    for (let i = 0; i < 3; i++) {
+      stepSpring(press[i], 0, 520, 26, dt);
+    }
+
+    render();
+
+    const settled = Math.abs(sel.x - selT) < 0.0005 && Math.abs(sel.v) < 0.001 &&
+      press.every(pr => Math.abs(pr.x) < 0.0005 && Math.abs(pr.v) < 0.001);
+    if (settled) {
+      sel.x = selT;
+      sel.v = 0;
+      for (const pr of press) { pr.x = 0; pr.v = 0; }
+      render();
+      rafId = 0;
+      lastTs = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function ensureLoop() {
+    if (!activeSkin || rafId) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function clearInline() {
+    if (hlEl) {
+      hlEl.style.width = "";
+      hlEl.style.transform = "";
+      hlEl.style.backgroundColor = "";
+    }
+    tabEls.forEach(btn => {
+      btn.style.transform = "";
+      btn.style.color = "";
+    });
+  }
+
+  function syncSkin() {
+    const skin = document.documentElement.dataset.skin;
+    const isEnabled = skin === "material" || skin === "graphite";
+    palette = null;
+    if (isEnabled === activeSkin) {
+      if (activeSkin) render();
+      return;
+    }
+    activeSkin = isEnabled;
+    if (!activeSkin) {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      clearInline();
+      return;
+    }
+    const idx = Math.max(0, TAB_ORDER.indexOf(currentTab));
+    sel.x = idx;
+    sel.v = 0;
+    selT = idx;
+    for (const pr of press) { pr.x = 0; pr.v = 0; }
+    render();
+  }
+
+  function select(tab, kick = true) {
+    const idx = TAB_ORDER.indexOf(tab);
+    if (idx < 0) return;
+    const changed = selT !== idx;
+    selT = idx;
+    if (activeSkin) {
+      if (changed) press[idx].v = -2.2;
+      else if (kick) press[idx].v = -1.6;
+      ensureLoop();
+    } else {
+      sel.x = idx;
+      sel.v = 0;
+    }
+  }
+
+  // 支持点击与跨标签滑动手势 (对齐参考实现 Gesture.Pan)
+  if (tabsEl) {
+    let isDown = false;
+    let startX = 0;
+    let startY = 0;
+    let moved = 0;
+    let lastClientX = 0;
+    let pointerUsed = false;
+    let didSwitchOnDown = false;
+
+    const indexFromClientX = (clientX) => {
+      for (let i = 0; i < tabEls.length; i++) {
+        const r = tabEls[i].getBoundingClientRect();
+        if (clientX <= r.right || i === tabEls.length - 1) return i;
+      }
+      return 0;
+    };
+
+    tabsEl.addEventListener("pointerdown", (e) => {
+      if (!activeSkin || e.button > 0) return;
+      isDown = true;
+      pointerUsed = true;
+      didSwitchOnDown = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      lastClientX = e.clientX;
+      moved = 0;
+      const idx = indexFromClientX(e.clientX);
+      if (TAB_ORDER[idx] !== currentTab) {
+        didSwitchOnDown = true;
+        switchTab(TAB_ORDER[idx]);
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDown || !activeSkin) return;
+      lastClientX = e.clientX;
+      moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
+      const idx = indexFromClientX(e.clientX);
+      if (TAB_ORDER[idx] !== currentTab) {
+        switchTab(TAB_ORDER[idx]);
+      }
+    });
+
+    const endPan = () => {
+      if (!isDown) return;
+      isDown = false;
+      if (activeSkin && moved < 12 && !didSwitchOnDown) {
+        const idx = indexFromClientX(lastClientX);
+        if (TAB_ORDER[idx] === currentTab) select(currentTab, true);
+      }
+      setTimeout(() => { pointerUsed = false; }, 0);
+    };
+    window.addEventListener("pointerup", endPan);
+    window.addEventListener("pointercancel", endPan);
+    window.addEventListener("resize", () => { if (activeSkin) render(); });
+
+    tabEls.forEach(t => {
+      t.onclick = () => {
+        if (pointerUsed && activeSkin) return;
+        switchTab(t.dataset.tab);
+      };
+    });
+  }
+
+  return { syncSkin, select, render };
+})();
+window._morphTabPill = _morphTabPill;
+
+// 主题 4 (TE 硬件按键) 真实物理按下与回弹弹簧
+(() => {
+  const tabsEl = document.getElementById("mainTabs");
+  if (!tabsEl) return;
+  const btns = Array.from(tabsEl.querySelectorAll(".tab"));
+  const state = btns.map(() => ({ x: 0, v: 0, target: 0, downAt: 0, releaseTimer: 0 }));
+  let rafId = 0;
+  let lastTs = 0;
+
+  const isTE = () => document.documentElement.dataset.skin === "te";
+
+  function tick(ts) {
+    if (!isTE()) {
+      btns.forEach((b, i) => {
+        state[i].x = 0; state[i].v = 0; state[i].target = 0;
+        b.style.removeProperty("--te-press");
+      });
+      rafId = 0; lastTs = 0;
+      return;
+    }
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(Math.max((ts - lastTs) / 1000, 0), 1 / 30);
+    lastTs = ts;
+    const h = dt / 4;
+    let active = false;
+
+    for (let i = 0; i < btns.length; i++) {
+      const s = state[i];
+      // 按下: 紧实触底阻尼 (k=780, c=32); 弹起: 清脆微过冲回弹 (k=640, c=24)
+      const k = s.target > 0.5 ? 780 : 640;
+      const c = s.target > 0.5 ? 32 : 24;
+      let px = s.x, pv = s.v;
+      for (let step = 0; step < 4; step++) {
+        const a = -k * (px - s.target) - c * pv;
+        pv += a * h;
+        px += pv * h;
+      }
+      // 物理行程上限限制 (底部止位块阻挡, 不穿透外壳; 允许弹起轻微负向回弹)
+      if (px > 1.04) { px = 1.04; pv = Math.min(0, pv * -0.2); }
+      if (Math.abs(px - s.target) < 0.001 && Math.abs(pv) < 0.005) {
+        s.x = s.target; s.v = 0;
+      } else {
+        s.x = px; s.v = pv; active = true;
+      }
+      btns[i].style.setProperty("--te-press", s.x.toFixed(4));
+    }
+
+    if (active) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0; lastTs = 0;
+    }
+  }
+
+  function ensureLoop() {
+    if (!rafId && isTE()) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function pressDown(i) {
+    if (!isTE()) return;
+    const s = state[i];
+    clearTimeout(s.releaseTimer);
+    s.downAt = performance.now();
+    s.target = 1;
+    ensureLoop();
+  }
+
+  function releaseUp(i) {
+    const s = state[i];
+    if (s.target === 0) return;
+    const elapsed = performance.now() - s.downAt;
+    const wait = Math.max(0, 45 - elapsed);
+    clearTimeout(s.releaseTimer);
+    if (wait > 0 && isTE()) {
+      s.releaseTimer = setTimeout(() => { s.target = 0; ensureLoop(); }, wait);
+    } else {
+      s.target = 0;
+      ensureLoop();
+    }
+  }
+
+  btns.forEach((btn, i) => {
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      pressDown(i);
+    });
+    btn.addEventListener("pointerup", () => releaseUp(i));
+    btn.addEventListener("pointercancel", () => releaseUp(i));
+    btn.addEventListener("pointerleave", () => releaseUp(i));
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") pressDown(i);
+    });
+    btn.addEventListener("keyup", (e) => {
+      if (e.key === "Enter" || e.key === " ") releaseUp(i);
+    });
+  });
+})();
+
 function switchTab(tab) {
   currentTab = tab;   // 同步内存值, 供 unload flush 兜底
   document.querySelectorAll(".tab").forEach(t =>
     t.classList.toggle("sel", t.dataset.tab === tab));
+  _morphTabPill.select(tab, true);
   document.getElementById("tab-light").style.display = tab === "light" ? "" : "none";
   document.getElementById("tab-cpu").style.display = tab === "cpu" ? "" : "none";
   document.getElementById("tab-gpu").style.display = tab === "gpu" ? "" : "none";
@@ -7480,10 +8461,9 @@ function switchTab(tab) {
   refreshStatus();
   if (!statusTimer) statusTimer = setInterval(refreshStatus, 250);
   if (tab === "gpu" && !ocLoaded) ocLoad();
+  if (tab === "cpu" || tab === "gpu") ensureSparkAnim();
   persistLastTab(tab);
 }
-document.querySelectorAll(".tab").forEach(t =>
-  t.onclick = () => switchTab(t.dataset.tab));
 
 // ============ 系统状态 ============
 // 曲线历史 (每指标最多 60 点 = 2 分钟窗口)
@@ -7512,105 +8492,511 @@ const SPARK_Y = {
   GpuTemp: 100,
 };
 // 迷你曲线: 以容器实际渲染尺寸(getBoundingClientRect)绘制, 精确铺满圆角矩形;
-// 步进按"实际采样点数"计算, 无论历史是否填满都横向占满; 按 DPR 渲染保持清晰。
-function drawSpark(key, color) {
-  if (color) SPARK_COLOR[key] = color;
-  else color = SPARK_COLOR[key];
-  if (document.documentElement.dataset.theme === "dark" && SPARK_DARK[color]) color = SPARK_DARK[color];
-  const cv = document.getElementById("sp" + key);
-  if (!cv) return;
-  const arr = hist[key] || [];
-  const ctx = cv.getContext("2d");
-  const rect = cv.getBoundingClientRect();
-  const cw = Math.max(1, Math.round(rect.width));
-  const ch = Math.max(1, Math.round(rect.height));
-  if (cw <= 0 || ch <= 0) return;
-  const dpr = window.devicePixelRatio || 1;
-  const bw = Math.round(cw * dpr), bh = Math.round(ch * dpr);
-  if (cv.width !== bw) cv.width = bw;
-  if (cv.height !== bh) cv.height = bh;
-  const W = cw, H = ch;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  if (arr.length < 2) return;
-  let padY = 6;
+// ─── 曲线外框光晕 + 形态/彗星/脉冲/拖拽回溯引擎 (参考 3D Drum Balance Pop-In) ───
+function swiftSpring(response, dampingFraction) {
+  return {
+    stiffness: Math.pow((2 * Math.PI) / response, 2),
+    damping: (4 * Math.PI * dampingFraction) / response,
+  };
+}
+const SPRING_SELECT  = swiftSpring(0.78, 0.84);
+const SPRING_SCRUB   = swiftSpring(0.22, 0.86);
+const SPRING_RELEASE = swiftSpring(0.60, 0.80);
+const DRUM_STEP_MS   = 1700;
+
+function clamp01(x) { return Math.min(Math.max(x, 0), 1); }
+function stepSpringParam(s, target, sp, dt) {
+  const h = dt / 4;
+  let px = s.x, pv = s.v;
+  for (let i = 0; i < 4; i++) {
+    const a = -sp.stiffness * (px - target) - sp.damping * pv;
+    pv += a * h;
+    px += pv * h;
+  }
+  s.x = px;
+  s.v = pv;
+}
+function hexToRgb(hex) {
+  if (!hex || hex[0] !== "#") return [79, 70, 229];
+  const h = hex.length === 4 ? hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3] : hex.slice(1, 7);
+  const n = parseInt(h, 16);
+  return Number.isNaN(n) ? [79, 70, 229] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgbaStr(rgb, a) {
+  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.round(a * 1000) / 1000})`;
+}
+
+// Catmull-Rom / 单调平滑曲线数学 (消除尖峰过冲与数组分配)
+function valueAt(u, v) {
+  const n = v.length;
+  if (n < 2) return n === 1 ? v[0] : 0;
+  const f = clamp01(u) * (n - 1);
+  const i = Math.min(Math.floor(f), n - 2);
+  const t = f - i;
+  const y0 = v[i > 0 ? i - 1 : 0];
+  const y1 = v[i];
+  const y2 = v[i + 1];
+  const y3 = v[i + 2 < n ? i + 2 : n - 1];
+  let m1 = (y2 - y0) * 0.5;
+  let m2 = (y3 - y1) * 0.5;
+  const d = y2 - y1;
+  if (d === 0) { m1 = 0; m2 = 0; }
+  else {
+    if ((m1 > 0) !== (d > 0)) m1 = 0;
+    if ((m2 > 0) !== (d > 0)) m2 = 0;
+    const r1 = m1 / d, r2 = m2 / d;
+    const sq = r1 * r1 + r2 * r2;
+    if (sq > 9) { const s = 3 / Math.sqrt(sq); m1 *= s; m2 *= s; }
+  }
+  const mt = 1 - t;
+  return mt * mt * mt * y1 + 3 * mt * mt * t * (y1 + m1 / 3) + 3 * mt * t * t * (y2 - m2 / 3) + t * t * t * y2;
+}
+function smoothNorm(arr, mn, range) {
+  const n = arr.length;
+  const raw = new Array(n);
+  for (let i = 0; i < n; i++) raw[i] = (arr[i] - mn) / range;
+  if (n < 3) return raw;
+  const out = new Array(n);
+  out[0] = raw[0];
+  out[n - 1] = raw[n - 1];
+  for (let i = 1; i < n - 1; i++) {
+    out[i] = raw[i - 1] * 0.22 + raw[i] * 0.56 + raw[i + 1] * 0.22;
+  }
+  return out;
+}
+function resampleArr(arr, targetLen) {
+  if (!arr || !arr.length) return new Array(targetLen).fill(0.5);
+  if (arr.length === targetLen) return arr.slice();
+  const out = [];
+  for (let i = 0; i < targetLen; i++) {
+    const u = targetLen <= 1 ? 0 : i / (targetLen - 1);
+    out.push(valueAt(u, arr));
+  }
+  return out;
+}
+
+function fmtVal(v, unit) {
+  if (v === undefined || v === null || isNaN(v)) return '<span style="color:var(--muted);">--</span>';
+  return v + (unit ? `<span class="m-unit">${unit}</span>` : "");
+}
+
+function updateSparkMetric(key, el, val, unit, extraHtml) {
+  if (!el) return;
+  const st = _sparkStates[key];
+  const isInt = val !== undefined && val !== null && !isNaN(val) ? Number.isInteger(Number(val)) : true;
+  if (st) {
+    st.liveMeta = { val, unit: unit || "", extraHtml: extraHtml || "", isInt };
+    if (st.scrubbing) return;
+  }
+  el.innerHTML = fmtVal(val, unit) + (extraHtml || "");
+}
+
+// ── 曲线状态与动画循环 ──
+const _sparkStates = {};
+let _sparkRaf = 0;
+let _sparkLastTs = 0;
+
+function getSparkRange(key, arr) {
   const dataMin = Math.min(...arr), dataMax = Math.max(...arr);
-  // 指定默认纵轴: 下端 0, 上端取 max(默认上限, 数据峰值); 未指定则沿用自适应
-  let mn, mx, range;
+  let padY = 6, mn, mx, range;
   let cfg = SPARK_Y[key];
-  if (!cfg && key.startsWith("Fan")) cfg = 3000;  // 散热风扇/水泵统一 0-3000
-  if (key.startsWith("MemTemp")) cfg = 85;       // DIMM 温度统一 0-85°C
-  if (key === "GpuFan") cfg = 3000;  // GPU 风扇转速 RPM: 默认 0-3000, 数据峰值超过则改用 0-峰值
+  if (!cfg && key.startsWith("Fan")) cfg = 3000;
+  if (key.startsWith("MemTemp")) cfg = 85;
+  if (key === "GpuFan") cfg = 3000;
   if (cfg) {
-    padY = 0;  // 固定纵轴的曲线需要占满整个圆角矩形垂直区域
+    padY = 0;
     mn = 0;
     mx = Math.max(cfg, dataMax);
     range = mx - mn;
-    if (range < 1e-3) {  // 全 0 等极端: 兜底给一点高度, 避免除零
-      const minR = 5; const center = mn;
-      mn = center - minR * 0.5; mx = center + minR * 0.5; range = minR;
-    }
+    if (range < 1e-3) { const minR = 5; mn -= minR * 0.5; mx += minR * 0.5; range = minR; }
   } else {
-    // 数据范围太窄 (≈平线) 时自动扩展, 让曲线充满矩形高度, 避免贴近底/顶变成几乎不可见
     mn = dataMin; mx = dataMax; range = mx - mn;
     if (range < 1e-3) {
       const base = Math.max(Math.abs(mn), 1) || 1;
       const minR = Math.max(base * 0.12, 5);
-      const center = mn;
-      mn = center - minR * 0.5; mx = center + minR * 0.5; range = minR;
+      mn -= minR * 0.5; mx += minR * 0.5; range = minR;
     }
   }
-  const step = W / (arr.length - 1);    // 按实际点数铺满整宽 (修复"宽度未占满")
-  const yOf = (v) => H - padY - ((v - mn) / range) * (H - 2 * padY);
-  // 计算数据线的平均 y, 让填充渐变始终从数据线位置开始 (而非画布顶端),
-  // 解决"平线在中央时填充只有下半且最透明不可见"的问题
-  let avgY = 0;
-  for (const v of arr) avgY += yOf(v);
-  avgY /= arr.length;
-  const gradTop = Math.max(0, Math.min(H, avgY));
-  ctx.save();
-  // 曲线下方的填充区域: 使用曲线颜色 40% 透明度纯色填充, 不再使用渐变。
-  // 保持从数据线平均位置开始裁剪, 使填充与线条衔接自然。
-  ctx.beginPath();
-  ctx.moveTo(0, H);
-  arr.forEach((v, i) => ctx.lineTo(i * step, yOf(v)));
-  ctx.lineTo(W, H);
-  ctx.closePath();
-  ctx.fillStyle = color + "59";  // 35% 透明度线条色填充 (恢复)
-  ctx.fill();
-  ctx.restore();
-  // 主线: 加粗 + 柔和外发光 (glow)
-  ctx.save();
-  ctx.beginPath();
-  arr.forEach((v, i) => {
-    const x = i * step, y = yOf(v);
-    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  return { padY, mn, mx, range };
+}
+
+function bindSparkScrub(cv, key) {
+  const wrap = cv.parentElement;
+  if (!wrap || wrap.dataset.scrubBound) return;
+  wrap.dataset.scrubBound = "1";
+  let down = false;
+
+  const updateAt = (clientX) => {
+    const st = _sparkStates[key];
+    if (!st || !st.rawArr || st.rawArr.length < 2) return;
+    const r = wrap.getBoundingClientRect();
+    const u = clamp01((clientX - r.left) / Math.max(r.width, 1));
+    st.dotUT = u;
+    st.guideT = 1;
+    st.scrubbing = true;
+    const metricEl = wrap.closest(".metric");
+    const valEl = metricEl ? metricEl.querySelector(".m-val") : null;
+    if (valEl && st.liveMeta) {
+      const vNorm = valueAt(u, st.toSeries);
+      const { mn, range } = getSparkRange(key, st.rawArr);
+      const rawVal = mn + vNorm * range;
+      const dispVal = st.liveMeta.isInt ? Math.round(rawVal) : Math.round(rawVal * 10) / 10;
+      valEl.innerHTML = fmtVal(dispVal, st.liveMeta.unit) + (st.liveMeta.extraHtml || "");
+    }
+    ensureSparkAnim();
+  };
+
+  const endScrub = () => {
+    if (!down) return;
+    down = false;
+    const st = _sparkStates[key];
+    if (!st) return;
+    st.scrubbing = false;
+    st.dotUT = 1;
+    st.guideT = 0;
+    const metricEl = wrap.closest(".metric");
+    const valEl = metricEl ? metricEl.querySelector(".m-val") : null;
+    if (valEl && st.liveMeta && st.liveMeta.val !== undefined) {
+      valEl.innerHTML = fmtVal(st.liveMeta.val, st.liveMeta.unit) + (st.liveMeta.extraHtml || "");
+    }
+    ensureSparkAnim();
+  };
+
+  wrap.addEventListener("pointerdown", (e) => {
+    if (e.button > 0) return;
+    down = true;
+    try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+    updateAt(e.clientX);
   });
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.6;
+  wrap.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    updateAt(e.clientX);
+  });
+  wrap.addEventListener("pointerup", endScrub);
+  wrap.addEventListener("pointercancel", endScrub);
+}
+
+function renderSparkState(key, st, now) {
+  const cv = document.getElementById("sp" + key);
+  if (!cv || cv.offsetParent === null) return;
+  if (!st.toSeries || st.toSeries.length < 2) return;
+
+  const W = Math.max(1, cv.clientWidth);
+  const H = Math.max(1, cv.clientHeight);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+  if (cv.width !== bw) cv.width = bw;
+  if (cv.height !== bh) cv.height = bh;
+
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const isDark = document.documentElement.dataset.theme === "dark" || document.documentElement.dataset.skin === "endfield";
+  let color = st.color;
+  if (document.documentElement.dataset.theme === "dark" && SPARK_DARK[color]) color = SPARK_DARK[color];
+  const rgb = hexToRgb(color);
+  const padY = st.padY;
+  const plotH = Math.max(1, H - 2 * padY);
+
+  // 缓存渐变对象，仅在尺寸/颜色/主题变化时重建
+  const cacheKey = `${W}|${H}|${color}|${isDark ? 1 : 0}`;
+  if (st.cacheKey !== cacheKey) {
+    st.cacheKey = cacheKey;
+    const areaGrad = ctx.createLinearGradient(0, 0, 0, H);
+    areaGrad.addColorStop(0, rgbaStr(rgb, 0.30));
+    areaGrad.addColorStop(0.55, rgbaStr(rgb, 0.08));
+    areaGrad.addColorStop(1, rgbaStr(rgb, 0));
+    st.areaGrad = areaGrad;
+
+    const lineGrad = ctx.createLinearGradient(0, 0, W, 0);
+    lineGrad.addColorStop(0, rgbaStr(rgb, 0.45));
+    lineGrad.addColorStop(1, rgbaStr(rgb, 1));
+    st.lineGrad = lineGrad;
+
+    const gCol = isDark ? "255,255,255" : "30,41,59";
+    const gGrad = ctx.createLinearGradient(0, 0, 0, H);
+    gGrad.addColorStop(0, `rgba(${gCol},0)`);
+    gGrad.addColorStop(0.5, `rgba(${gCol},0.32)`);
+    gGrad.addColorStop(1, `rgba(${gCol},0)`);
+    st.guideGrad = gGrad;
+
+    st.glowStroke = rgbaStr(rgb, 0.18);
+    st.haloFill = rgbaStr(rgb, 0.32);
+    st.solidFill = rgbaStr(rgb, 1);
+  }
+
+  const v = st.curSeries;
+  const n = v.length;
+  const dx = W / (n - 1);
+  const dx3 = dx / 3;
+  const base = H - padY;
+  const shiftX = st.scrollX * dx; // 满帧左移时的子像素平滑补偿
+
+  // 单次构建单调平滑三次贝塞尔路径 (消除尖峰过冲与锯齿)
+  const linePath = new Path2D();
+  linePath.moveTo(shiftX, base - v[0] * plotH);
+  for (let i = 0; i < n - 1; i++) {
+    const y0 = v[i > 0 ? i - 1 : 0];
+    const y1 = v[i];
+    const y2 = v[i + 1];
+    const y3 = v[i + 2 < n ? i + 2 : n - 1];
+    let m1 = (y2 - y0) * 0.5;
+    let m2 = (y3 - y1) * 0.5;
+    const d = y2 - y1;
+    if (d === 0) { m1 = 0; m2 = 0; }
+    else {
+      if ((m1 > 0) !== (d > 0)) m1 = 0;
+      if ((m2 > 0) !== (d > 0)) m2 = 0;
+      const r1 = m1 / d, r2 = m2 / d;
+      const sq = r1 * r1 + r2 * r2;
+      if (sq > 9) { const s = 3 / Math.sqrt(sq); m1 *= s; m2 *= s; }
+    }
+    const x1 = i * dx + shiftX;
+    const x2 = x1 + dx;
+    linePath.bezierCurveTo(
+      x1 + dx3, base - (y1 + m1 / 3) * plotH,
+      x2 - dx3, base - (y2 - m2 / 3) * plotH,
+      x2, base - y2 * plotH
+    );
+  }
+  if (shiftX > 0.01) {
+    linePath.lineTo(W, base - v[n - 1] * plotH);
+  }
+
+  // 1) 多段渐变填充区域 (0.30 -> 0.08 -> 0)
+  const areaPath = new Path2D(linePath);
+  areaPath.lineTo(W, H);
+  areaPath.lineTo(0, H);
+  areaPath.closePath();
+  ctx.fillStyle = st.areaGrad;
+  ctx.fill(areaPath);
+
+  // 2) 主曲线 (双层描边)
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  ctx.shadowColor = color + "99";  // 发光色与线条同色, 60% 透明度
-  ctx.shadowBlur = 6;              // 柔和辉光半径 (减弱防止整体被染暗)
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = st.glowStroke;
+  ctx.lineWidth = 6.5;
+  ctx.stroke(linePath);
+
+  ctx.strokeStyle = st.lineGrad;
+  ctx.lineWidth = 2.6;
+  ctx.stroke(linePath);
+
+  // 3) 实时/回溯点坐标
+  const du = clamp01(st.dotU.x);
+  const dotX = Math.min(W, du * W + shiftX * du);
+  const dotY = base - valueAt(du, v) * plotH;
+
+  // 4) 拖拽垂直参考线
+  const gOp = clamp01(st.guide.x);
+  if (gOp > 0.005) {
+    ctx.save();
+    ctx.globalAlpha = gOp;
+    ctx.fillStyle = st.guideGrad;
+    ctx.fillRect(dotX - 0.5, 0, 1, H);
+    ctx.restore();
+  }
+
+  // 5) 脉冲实时节点 (STEP_MS = 1700ms 循环外扩光环 + 光晕 + 实心点 + 白芯)
+  const pulse = (now % DRUM_STEP_MS) / DRUM_STEP_MS;
+  const ringR = 3.8 * (1 + 2.6 * pulse);
+  const ringW = 1.1 * (1 + 2.6 * pulse);
+  const ringOp = (1 - pulse) * 0.55;
+
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, ringR, 0, Math.PI * 2);
+  ctx.strokeStyle = rgbaStr(rgb, ringOp);
+  ctx.lineWidth = ringW;
   ctx.stroke();
-  ctx.restore();
-  // 末尾小圆点
-  const lx = (arr.length - 1) * step;
-  const ly = yOf(arr[arr.length - 1]);
-  ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, 8.5, 0, Math.PI * 2);
+  ctx.fillStyle = st.haloFill;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, 4.0, 0, Math.PI * 2);
+  ctx.fillStyle = st.solidFill;
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, 1.7, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+}
+
+function sparkAnimFrame(ts) {
+  if (!_sparkLastTs) _sparkLastTs = ts;
+  const rawDt = Math.min(Math.max((ts - _sparkLastTs) / 1000, 0), 0.1);
+  const dt = Math.min(rawDt, 1 / 30);
+  _sparkLastTs = ts;
+  const now = performance.now();
+
+  let hasVisibleChart = false;
+  for (const key in _sparkStates) {
+    const st = _sparkStates[key];
+    const cv = document.getElementById("sp" + key);
+    if (!cv || cv.offsetParent === null) continue;
+    hasVisibleChart = true;
+
+    // 纵轴边界弹簧平滑 (消除最值变化导致的整体上下跳变)
+    if (!st.rangeSettled) {
+      stepSpringParam(st.dispMn, st.tgtMn, SPRING_SELECT, dt);
+      stepSpringParam(st.dispMx, st.tgtMx, SPRING_SELECT, dt);
+      const r = Math.max(st.dispMx.x - st.dispMn.x, 1e-3);
+      if (Math.abs(st.dispMn.x - st.tgtMn) < r * 0.001 && Math.abs(st.dispMx.x - st.tgtMx) < r * 0.001) {
+        st.dispMn.x = st.tgtMn; st.dispMn.v = 0;
+        st.dispMx.x = st.tgtMx; st.dispMx.v = 0;
+        st.rangeSettled = true;
+      } else {
+        st.toSeries = smoothNorm(st.rawArr, st.dispMn.x, r);
+        st.seriesSettled = false;
+      }
+    }
+
+    // 水平子像素平滑滚动 (250ms 采样周期内匀速左移 1 格)
+    if (st.scrollX > 0) {
+      st.scrollX = Math.max(0, st.scrollX - dt / 0.25);
+    }
+
+    if (!st.seriesSettled) {
+      const cur = st.curSeries;
+      const vel = st.curVel;
+      const tgt = st.toSeries;
+      const sp = st.isInitialMorph ? SPRING_SELECT : SPRING_SCRUB;
+      const h = dt / 4;
+      let allSettled = true;
+      for (let i = 0; i < tgt.length; i++) {
+        let px = cur[i], pv = vel[i];
+        const tx = tgt[i];
+        for (let s = 0; s < 4; s++) {
+          const a = -sp.stiffness * (px - tx) - sp.damping * pv;
+          pv += a * h;
+          px += pv * h;
+        }
+        if (Math.abs(px - tx) < 0.0005 && Math.abs(pv) < 0.001) {
+          cur[i] = tx;
+          vel[i] = 0;
+        } else {
+          cur[i] = px;
+          vel[i] = pv;
+          allSettled = false;
+        }
+      }
+      if (allSettled) {
+        st.isInitialMorph = false;
+        st.seriesSettled = true;
+      }
+    }
+
+    if (Math.abs(st.dotU.x - st.dotUT) >= 0.0005 || Math.abs(st.dotU.v) >= 0.001) {
+      stepSpringParam(st.dotU, st.dotUT, st.scrubbing ? SPRING_SCRUB : SPRING_RELEASE, dt);
+    } else {
+      st.dotU.x = st.dotUT; st.dotU.v = 0;
+    }
+
+    if (Math.abs(st.guide.x - st.guideT) >= 0.0005 || Math.abs(st.guide.v) >= 0.001) {
+      stepSpringParam(st.guide, st.guideT, SPRING_RELEASE, dt);
+    } else {
+      st.guide.x = st.guideT; st.guide.v = 0;
+    }
+
+    renderSparkState(key, st, now);
+  }
+
+  if (hasVisibleChart) {
+    _sparkRaf = requestAnimationFrame(sparkAnimFrame);
+  } else {
+    _sparkRaf = 0;
+    _sparkLastTs = 0;
+  }
+}
+
+function ensureSparkAnim() {
+  if (!_sparkRaf) {
+    _sparkLastTs = 0;
+    _sparkRaf = requestAnimationFrame(sparkAnimFrame);
+  }
+}
+
+function drawSpark(key, color) {
+  if (color) SPARK_COLOR[key] = color;
+  else color = SPARK_COLOR[key];
+  const cv = document.getElementById("sp" + key);
+  if (!cv) return;
+  const metricEl = cv.closest(".metric");
+  if (metricEl) {
+    let glowColor = color;
+    if (document.documentElement.dataset.theme === "dark" && SPARK_DARK[glowColor]) glowColor = SPARK_DARK[glowColor];
+    metricEl.style.setProperty("--metric-glow", rgbaStr(hexToRgb(glowColor), 0.13));
+  }
+  bindSparkScrub(cv, key);
+  const arr = hist[key] || [];
+  if (arr.length < 2) return;
+
+  const { padY, mn, mx, range } = getSparkRange(key, arr);
+
+  let st = _sparkStates[key];
+  if (!st) {
+    const norm = smoothNorm(arr, mn, range);
+    st = {
+      color,
+      padY,
+      rawArr: arr.slice(),
+      dispMn: { x: mn, v: 0 },
+      dispMx: { x: mx, v: 0 },
+      tgtMn: mn,
+      tgtMx: mx,
+      rangeSettled: true,
+      scrollX: 0,
+      curSeries: norm.slice(),
+      curVel: new Array(norm.length).fill(0),
+      toSeries: norm,
+      isInitialMorph: true,
+      seriesSettled: false,
+      dotU: { x: 1, v: 0 },
+      dotUT: 1,
+      guide: { x: 0, v: 0 },
+      guideT: 0,
+      scrubbing: false,
+      liveMeta: null,
+      cacheKey: "",
+    };
+    _sparkStates[key] = st;
+  } else {
+    st.color = color;
+    st.padY = padY;
+    const changed = arr.length !== st.rawArr.length || arr[arr.length - 1] !== st.rawArr[st.rawArr.length - 1];
+    if (mn !== st.tgtMn || mx !== st.tgtMx) {
+      st.tgtMn = mn;
+      st.tgtMx = mx;
+      st.rangeSettled = false;
+    }
+    const dispRange = Math.max(st.dispMx.x - st.dispMn.x, 1e-3);
+    const norm = smoothNorm(arr, st.dispMn.x, dispRange);
+    if (changed && arr.length === st.rawArr.length && st.curSeries.length === norm.length) {
+      // 队列满左移时同步左移当前曲线并通过 scrollX 子像素补偿，避免整条曲线跳变
+      st.curSeries.shift();
+      st.curSeries.push(st.curSeries[st.curSeries.length - 1]);
+      st.curVel.shift();
+      st.curVel.push(0);
+      st.scrollX = 1;
+    } else if (st.curSeries.length !== norm.length) {
+      st.curSeries = resampleArr(st.curSeries, norm.length);
+      st.curVel = resampleArr(st.curVel, norm.length);
+    }
+    st.rawArr = arr.slice();
+    st.toSeries = norm;
+    if (changed) st.seriesSettled = false;
+  }
+  ensureSparkAnim();
 }
 
 // 窗口尺寸变化时, 用缓存的颜色表重绘所有曲线 (保证始终精确铺满容器)
 window.addEventListener("resize", () => {
   for (const k in SPARK_COLOR) drawSpark(k);
 });
-
-function fmtVal(v, unit) {
-  if (v === undefined || v === null || isNaN(v)) return '<span style="color:var(--muted);">--</span>';
-  return v + (unit ? `<span class="m-unit">${unit}</span>` : "");
-}
 function setOcInfo(id, val, unit) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -7626,20 +9012,20 @@ async function refreshStatus() {
     document.getElementById("cpuName").textContent = cpu.name || "";
     document.getElementById("mbName").textContent = mb.model || "";
     document.getElementById("biosVer").textContent = mb.bios ? "BIOS " + mb.bios : "";
-    document.getElementById("cpuFreq").innerHTML = fmtVal(cpu.max_freq_mhz, "MHz");
-    document.getElementById("cpuUtil").innerHTML = fmtVal(cpu.util, "%");
-    document.getElementById("cpuTemp").innerHTML = fmtVal(cpu.temp, "°C");
-    document.getElementById("cpuPower").innerHTML = fmtVal(cpu.power, "W");
+    updateSparkMetric("CpuFreq",  document.getElementById("cpuFreq"),  cpu.max_freq_mhz, "MHz");
+    updateSparkMetric("CpuUtil",  document.getElementById("cpuUtil"),  cpu.util, "%");
+    updateSparkMetric("CpuTemp",  document.getElementById("cpuTemp"),  cpu.temp, "°C");
+    updateSparkMetric("CpuPower", document.getElementById("cpuPower"), cpu.power, "W");
     document.getElementById("gpuName").textContent = (gpu.name || "") + (gpu.driver ? " Ver " + gpu.driver : "");
-    document.getElementById("gpuFreq").innerHTML = fmtVal(gpu.gpu_mhz, "MHz");
-    document.getElementById("gpuMem").innerHTML = fmtVal(gpu.vram_mhz, "MHz");
-    document.getElementById("gpuUtil").innerHTML = fmtVal(gpu.util, "%");
-    document.getElementById("gpuTemp").innerHTML = fmtVal(gpu.temp, "°C");
-    document.getElementById("gpuFan").innerHTML = fmtVal(gpu.fan_rpm, "RPM");
+    updateSparkMetric("GpuFreq",  document.getElementById("gpuFreq"),  gpu.gpu_mhz, "MHz");
+    updateSparkMetric("GpuMem",   document.getElementById("gpuMem"),   gpu.vram_mhz, "MHz");
+    updateSparkMetric("GpuUtil",  document.getElementById("gpuUtil"),  gpu.util, "%");
+    updateSparkMetric("GpuTemp",  document.getElementById("gpuTemp"),  gpu.temp, "°C");
+    updateSparkMetric("GpuFan",   document.getElementById("gpuFan"),   gpu.fan_rpm, "RPM");
     // TGP 功耗 + 实际 TGP limit (如: 106W / 575W) — limit 来自 /api/status 的 oc.current_tgp (新鲜读)
     const tgpLimit = (d.oc && d.oc.current_tgp) || null;
-    document.getElementById("gpuPower").innerHTML = fmtVal(gpu.tgp, "W") +
-      (tgpLimit ? `<span class="m-unit" style="margin-left:5px;font-size:15px;">/ ${Math.round(tgpLimit)}W</span>` : "");
+    updateSparkMetric("GpuPower", document.getElementById("gpuPower"), gpu.tgp, "W",
+      tgpLimit ? `<span class="m-unit" style="margin-left:5px;font-size:15px;">/ ${Math.round(tgpLimit)}W</span>` : "");
 
     // 曲线数据
     pushHist("CpuFreq", cpu.max_freq_mhz);
@@ -7720,9 +9106,9 @@ function renderFans(fans) {
   fans.forEach((f, i) => {
     const safe = f.name.replace(/[^A-Za-z0-9]/g, "");
     const vEl = document.getElementById("fanV_" + safe);
-    if (vEl) vEl.innerHTML = fmtVal(f.rpm, "RPM");
     pushHist("Fan" + safe, f.rpm);
     drawSpark("Fan" + safe, FAN_COLORS[i % FAN_COLORS.length]);
+    updateSparkMetric("Fan" + safe, vEl, f.rpm, "RPM");
   });
 }
 
@@ -7749,9 +9135,9 @@ function renderDimms(dimms) {
   dimms.forEach((d, i) => {
     const sn = (String(d.slot).match(/\d+/) || [i + 1])[0];
     const vEl = document.getElementById("memTemp" + sn);
-    if (vEl) vEl.innerHTML = fmtVal(d.temp, "°C");
     pushHist("MemTemp" + sn, d.temp);
     drawSpark("MemTemp" + sn, "#d97706");   // 与 CPU/GPU 温度曲线同色
+    updateSparkMetric("MemTemp" + sn, vEl, d.temp, "°C");
   });
 }
 
