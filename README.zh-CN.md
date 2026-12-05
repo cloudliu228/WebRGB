@@ -42,6 +42,9 @@
 - **GPU 功耗与风扇控制**：可直接在 `GPU` 标签页调整 GPU 功耗墙（`%`）、风扇转速（`%`）及风扇 `自动` 模式。
 
 ### 5. 桌面与局域网便利功能
+
+<img width="1205" height="1125" alt="image" src="https://github.com/user-attachments/assets/981770da-6faa-4908-8a0e-d727bdba84a1" />
+
 - **局域网手机控制**：设置页内置二维码生成器，可通过局域网（`http://<主机IP>:8181`）用手机/平板即时访问。
 - **Windows 集成**：可切换 Windows 开机自启、隐藏/显示控制台日志窗口，并从 Web 界面重启或停止后台服务。
 
