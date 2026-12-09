@@ -1885,6 +1885,58 @@ def _stop_rainbow():
         pass
 
 
+# 流光 (Light Flow): 后端常驻线程驱动 (主板/内存/显卡 Direct 逐 LED 渐变 + 键盘/鼠标实时代表色),
+# 关闭浏览器窗口或开机后台自启后仍持续流动, 不再依赖前端 /api/frame 轮询。
+_flow_active = False
+_flow_targets = ["all"]
+_flow_start = 0.0
+_flow_c1 = (0x00, 0x70, 0xC0)
+_flow_c2 = (0x70, 0x30, 0xA0)
+_flow_lock = threading.Lock()
+
+
+def _flow_worker():
+    global _flow_active, _flow_targets, _flow_start, _flow_c1, _flow_c2
+    while True:
+        with _flow_lock:
+            active = _flow_active
+            targets = list(_flow_targets)
+            c1 = _flow_c1
+            c2 = _flow_c2
+            t_ms = int((time.time() - _flow_start) * 1000)
+        if active:
+            try:
+                with_client_fast(lambda c: apply_flow_frame(c, targets, t_ms, c1, c2))
+            except Exception:
+                pass
+            time.sleep(1 / 30.0)   # ~30fps, 与 _rainbow_worker 一致
+        else:
+            time.sleep(0.25)
+
+
+def _start_flow(targets, c1=None, c2=None):
+    global _flow_active, _flow_targets, _flow_start, _flow_c1, _flow_c2
+    with _flow_lock:
+        if not _flow_active:
+            _flow_start = time.time()
+        _flow_active = True
+        _flow_targets = list(targets)
+        if c1 is not None:
+            _flow_c1 = c1
+        if c2 is not None:
+            _flow_c2 = c2
+
+
+def _stop_flow():
+    global _flow_active
+    with _flow_lock:
+        _flow_active = False
+    try:
+        kb.rt_close()
+    except Exception:
+        pass
+
+
 # ============ 呼吸/闪烁: 后端常驻线程驱动 (主板/内存 Direct + 键盘亮度同步) ============
 # 让键盘的呼吸/闪烁也走 Direct 实时, 与主板/内存的亮度变化完全同步(不再用 VIA 固件预设,
 # 避免固件自带呼吸与主板 Direct 呼吸相位脱节、明暗不同步)。
@@ -4082,12 +4134,14 @@ def _do_apply_lighting(mode, color_hex, targets, speed=1.0, color2_hex=None):
     want_kb = "all" in targets or "keyboard" in targets
     is_spectrum = (mode or "").lower() == "spectrum cycle"
     is_rainbow = (mode or "").lower() == "rainbow"
+    is_flow = (mode or "").lower() == "light flow"
     is_breathflash = (mode or "").lower() in ("breathing",)
     is_screen_sync = (mode or "").lower() == "screen sync"
     is_music_sync = (mode or "").lower() == "music sync"
-    # 先停止上一次的光谱循环/彩虹循环/呼吸闪烁/屏幕同步/音乐同步线程并关闭键盘实时句柄, 释放 HID 占用, 让新模式的指令能正常接管
+    # 先停止上一次的光谱循环/彩虹循环/流光/呼吸闪烁/屏幕同步/音乐同步线程并关闭键盘实时句柄, 释放 HID 占用, 让新模式的指令能正常接管
     _stop_spectrum()
     _stop_rainbow()
+    _stop_flow()
     _stop_breathflash()
     _stop_screen_sync()
     _stop_music_sync()
@@ -4216,6 +4270,19 @@ def _do_apply_lighting(mode, color_hex, targets, speed=1.0, color2_hex=None):
     #           键盘不在此启动 (VIA 键盘仍走固件 rainbow 预设, 见上方键盘分支一次性 set)。
     elif is_rainbow:
         _start_rainbow(targets, speed)
+    # 流光 (Light Flow): 后端常驻线程驱动 (主板/内存/显卡逐 LED 渐变 + 键鼠同步), 关闭网页仍持续流动。
+    elif is_flow:
+        c1_t = (col.red, col.green, col.blue)
+        c2_t = (col2.red, col2.green, col2.blue) if col2 else None
+        if c2_t is None:
+            _cfg = load_lighting_config()
+            if _cfg and _cfg.get("flow_color2"):
+                try:
+                    _fc2 = color_from_hex(_cfg["flow_color2"])
+                    c2_t = (_fc2.red, _fc2.green, _fc2.blue)
+                except Exception:
+                    pass
+        _start_flow(targets, c1_t, c2_t)
     # 屏幕同步: 后端常驻线程采样桌面平均色, 仅色彩发生重大变化才下发 (见 _screen_sync_worker)。
     elif is_screen_sync:
         _start_screen_sync(targets)
@@ -4251,6 +4318,9 @@ def _restore_lighting_from_config():
     if cfg["mode"] == "Music Sync":
         apply_color = _rgb_to_hex(_MS_BG_RGB)
         music_color2 = _rgb_to_hex(_MS_FG_RGB)
+    elif cfg["mode"] == "Light Flow":
+        apply_color = cfg.get("flow_color1") or cfg["color"]
+        music_color2 = cfg.get("flow_color2")
     last_applied, last_skipped = [], []
     for attempt in range(3):
         try:
@@ -4614,7 +4684,11 @@ class Handler(BaseHTTPRequestHandler):
                     elif mode == "Breathing":
                         save_lighting_config(mode, color_hex, _serialize_targets(targets),
                                              breath_color=color_hex)
-                    elif mode in ("Light Flow", "Music Sync"):
+                    elif mode == "Light Flow":
+                        save_lighting_config(mode, None, _serialize_targets(targets),
+                                             flow_color1=color_hex,
+                                             flow_color2=data.get("color2"))
+                    elif mode == "Music Sync":
                         save_lighting_config(mode, None, _serialize_targets(targets))
                     else:
                         save_lighting_config(mode, color_hex, _serialize_targets(targets))
@@ -4742,19 +4816,13 @@ class Handler(BaseHTTPRequestHandler):
                         save_lighting_config(mode="Light Flow", flow_color1=c1_hex, flow_color2=c2_hex, targets=_tgt)
                         _last_saved_flow = key
 
-                    def f(c):
-                        return apply_flow_frame(c, targets, t_ms, c1_t, c2_t)
+                    if _flow_active:
+                        _start_flow(targets, c1_t, c2_t)
+                        self._send({"ok": True, "applied": [], "skipped": [], "flow": True})
+                        return
 
-                    try:
-                        a, s = with_client_fast(f)
-                        self._send({"ok": True, "applied": a, "skipped": s, "flow": True})
-                    except Exception as e:
-                        # 流光每 ~100ms 一帧, OpenRGB SDK 偶发抖动会导致个别帧失败。
-                        # 降级为 degraded(仍 200), 前端据此静默继续下一帧, 用户无感。
-                        # 仅当 applied 全空且非 skipped 时才真正视为失败。
-                        self._send({"ok": True, "degraded": True, "applied": [],
-                                    "skipped": [], "flow": True,
-                                    "note": "OpenRGB 瞬时抖动, 本帧跳过: " + str(e)})
+                    _start_flow(targets, c1_t, c2_t)
+                    self._send({"ok": True, "applied": [], "skipped": [], "flow": True})
                     return
                 speed = float(data.get("speed") or 1.0)
                 fc = frame_color(mode, (col.red, col.green, col.blue), t_ms, speed)
@@ -5019,6 +5087,8 @@ def main():
     threading.Thread(target=_spectrum_worker, daemon=True).start()
     # 启动彩虹循环常驻驱动线程 (主板/内存纯 Direct 逐 LED 彩虹; 激活时由 /api/apply 或配置恢复触发)
     threading.Thread(target=_rainbow_worker, daemon=True).start()
+    # 启动流光常驻驱动线程 (主板/内存/显卡逐 LED 渐变 + 键鼠同步; 关闭浏览器后仍持续流动)
+    threading.Thread(target=_flow_worker, daemon=True).start()
     log("WebRGB 灯光控制台已启动:")
     log("  -> http://%s:%d" % (WEB_HOST, WEB_PORT))
     log("  (请确保 OpenRGB 已开 SDK Server 并以管理员运行)")
