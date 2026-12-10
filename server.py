@@ -451,6 +451,206 @@ def save_last_tab_config(last_tab):
         log("保存 last_tab config.ini 失败: " + str(e))
         return None
 
+
+DEFAULT_FAN_CURVE = [[20, 40], [40, 40], [60, 65], [70, 65], [80, 65], [90, 95], [100, 100]]
+FAN_PRESET_CURVES = {
+    "quiet":    [[20, 25], [40, 30], [60, 45], [70, 55], [80, 70], [90, 88], [100, 100]],
+    "balanced": [[20, 40], [40, 40], [60, 65], [70, 65], [80, 65], [90, 95], [100, 100]],
+    "full":     [[20, 100], [40, 100], [60, 100], [70, 100], [80, 100], [90, 100], [100, 100]],
+}
+_VALID_FAN_MODES = ("quiet", "balanced", "full", "custom")
+_FAN_CURVE_LOCK = threading.Lock()
+_FAN_CURVES = {}       # {fan_name: {"enabled": bool, "mode": str, "points": [[t, pct], ...], "max_rpm": int|None}}
+_FAN_LAST_SENT = {}    # {fan_name: (pct, ts)}
+_CALIBRATING_FANS = set()
+
+
+def _normalize_fan_mode(mode, pts):
+    if isinstance(mode, str):
+        m = mode.strip().lower()
+        if m in _VALID_FAN_MODES:
+            return m
+    for k, preset in FAN_PRESET_CURVES.items():
+        if pts == preset:
+            return k
+    return "custom"
+
+
+def _normalize_fan_points(pts):
+    if not isinstance(pts, list) or len(pts) < 2:
+        return [list(p) for p in DEFAULT_FAN_CURVE]
+    out = []
+    for p in pts:
+        if isinstance(p, (list, tuple)) and len(p) >= 2:
+            t = max(20, min(100, int(round(float(p[0])))))
+            d = max(0, min(100, int(round(float(p[1])))))
+            out.append([t, d])
+    out.sort(key=lambda x: x[0])
+    return out if len(out) >= 2 else [list(p) for p in DEFAULT_FAN_CURVE]
+
+
+def _eval_fan_curve(points, temp):
+    if not points:
+        return 60.0
+    if temp <= points[0][0]:
+        return float(points[0][1])
+    if temp >= points[-1][0]:
+        return float(points[-1][1])
+    for i in range(len(points) - 1):
+        t0, d0 = points[i]
+        t1, d1 = points[i + 1]
+        if t0 <= temp <= t1:
+            if t1 == t0:
+                return float(d1)
+            ratio = (temp - t0) / float(t1 - t0)
+            return d0 + (d1 - d0) * ratio
+    return float(points[-1][1])
+
+
+def load_fan_curves():
+    """读取 config.ini [fan_curves] 段, 缓存到 _FAN_CURVES 并返回副本。"""
+    global _FAN_CURVES
+    curves = {}
+    try:
+        cfg = configparser.ConfigParser()
+        cfg.read(CONFIG_PATH, encoding="utf-8")
+        if cfg.has_section("fan_curves"):
+            for k, v in cfg.items("fan_curves"):
+                try:
+                    obj = json.loads(v)
+                    name = obj.get("name") or k
+                    mr = obj.get("max_rpm")
+                    pts = _normalize_fan_points(obj.get("points"))
+                    curves[name] = {
+                        "enabled": bool(obj.get("enabled", False)),
+                        "mode": _normalize_fan_mode(obj.get("mode"), pts),
+                        "points": pts,
+                        "max_rpm": int(mr) if mr is not None and int(mr) > 0 else None,
+                    }
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    with _FAN_CURVE_LOCK:
+        _FAN_CURVES = curves
+        if HAS_LHM_DIRECT and lhm_direct is not None and hasattr(lhm_direct, "mark_seen_fans"):
+            lhm_direct.mark_seen_fans([k for k, v in _FAN_CURVES.items() if v.get("enabled")])
+        return {k: {"enabled": v["enabled"], "mode": v.get("mode", "balanced"), "points": [list(p) for p in v["points"]], "max_rpm": v.get("max_rpm")} for k, v in _FAN_CURVES.items()}
+
+
+@_config_write
+def save_fan_curve(fan_name, enabled, points, max_rpm=None, mode=None):
+    """持久化单个风扇曲线与转速模式到 config.ini [fan_curves] 并更新内存缓存。"""
+    pts = _normalize_fan_points(points)
+    en = bool(enabled)
+    with _FAN_CURVE_LOCK:
+        existing = _FAN_CURVES.get(fan_name) or {}
+        existing_max = existing.get("max_rpm")
+        existing_mode = existing.get("mode")
+    mr = int(max_rpm) if (max_rpm is not None and int(max_rpm) > 0) else existing_max
+    m = _normalize_fan_mode(mode if mode is not None else existing_mode, pts)
+    try:
+        cfg = configparser.ConfigParser()
+        cfg.read(CONFIG_PATH, encoding="utf-8")
+        if not cfg.has_section("fan_curves"):
+            cfg.add_section("fan_curves")
+        # 用标准化 key 存, JSON 内保留原始大小写 name
+        key = re.sub(r"[^a-z0-9_]+", "_", fan_name.lower()).strip("_") or "fan"
+        payload = {"name": fan_name, "enabled": en, "mode": m, "points": pts}
+        if mr is not None:
+            payload["max_rpm"] = mr
+        cfg.set("fan_curves", key, json.dumps(payload, ensure_ascii=False))
+        tmp = CONFIG_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            cfg.write(f)
+        _atomic_write_config(tmp, CONFIG_PATH)
+    except Exception as e:
+        log("保存 fan_curves config.ini 失败: " + str(e))
+    with _FAN_CURVE_LOCK:
+        _FAN_CURVES[fan_name] = {"enabled": en, "mode": m, "points": pts, "max_rpm": mr}
+        if not en:
+            _FAN_LAST_SENT.pop(fan_name, None)
+    return {"enabled": en, "mode": m, "points": pts, "max_rpm": mr}
+
+
+def _calibrate_fan_max_rpm(fan_name):
+    """短暂拉满 100% 占空比 (~4s) 实测风扇最高转速, 随后恢复原策略并固化 max_rpm 到 config.ini。"""
+    if not HAS_LHM_DIRECT or lhm_direct is None:
+        raise RuntimeError("LHM 模块不可用")
+    with _FAN_CURVE_LOCK:
+        cur = _FAN_CURVES.get(fan_name) or {"enabled": False, "points": [list(p) for p in DEFAULT_FAN_CURVE]}
+        _CALIBRATING_FANS.add(fan_name)
+    peak_rpm = 0
+    try:
+        if not lhm_direct.set_fan_duty(fan_name, 100.0):
+            raise RuntimeError("未找到风扇控制通道: " + fan_name)
+        for _ in range(7):
+            time.sleep(0.6)
+            st = lhm_direct.get_status() or {}
+            for f in (st.get("fans") or []):
+                if f.get("name") == fan_name:
+                    rpm = int(f.get("rpm") or 0)
+                    if rpm > peak_rpm:
+                        peak_rpm = rpm
+                    break
+        if peak_rpm <= 0:
+            raise RuntimeError("未能读取到有效转速 (0 RPM)")
+        saved = save_fan_curve(fan_name, cur["enabled"], cur["points"], max_rpm=peak_rpm, mode=cur.get("mode"))
+        return saved["max_rpm"]
+    finally:
+        with _FAN_CURVE_LOCK:
+            _CALIBRATING_FANS.discard(fan_name)
+        try:
+            _apply_fan_curve_now(fan_name, cur["enabled"], cur["points"])
+        except Exception:
+            pass
+
+
+def _apply_fan_curve_now(fan_name, enabled, points):
+    if not HAS_LHM_DIRECT or lhm_direct is None:
+        return False
+    if not enabled:
+        return lhm_direct.reset_fan_default(fan_name)
+    st = lhm_direct.get_status()
+    temp = (st or {}).get("cpu", {}).get("temp")
+    if temp is None:
+        return False
+    duty = round(_eval_fan_curve(points, float(temp)), 1)
+    ok = lhm_direct.set_fan_duty(fan_name, duty)
+    if ok:
+        with _FAN_CURVE_LOCK:
+            _FAN_LAST_SENT[fan_name] = (duty, time.time())
+    return ok
+
+
+def _fan_curve_worker():
+    """后台常驻线程: 根据 CPU Package 温度实时驱动已启用的主板风扇策略曲线。"""
+    load_fan_curves()
+    time.sleep(2.0)
+    while True:
+        with _FAN_CURVE_LOCK:
+            active = [(k, [list(p) for p in v["points"]]) for k, v in _FAN_CURVES.items()
+                      if v.get("enabled") and k not in _CALIBRATING_FANS]
+        if active and HAS_LHM_DIRECT and lhm_direct is not None:
+            try:
+                st = lhm_direct.get_status()
+                temp = (st or {}).get("cpu", {}).get("temp")
+                if temp is not None:
+                    now = time.time()
+                    for fan_name, pts in active:
+                        duty = round(_eval_fan_curve(pts, float(temp)), 1)
+                        with _FAN_CURVE_LOCK:
+                            prev = _FAN_LAST_SENT.get(fan_name)
+                        if prev is None or abs(duty - prev[0]) >= 1.0 or (now - prev[1]) >= 6.0:
+                            if lhm_direct.set_fan_duty(fan_name, duty):
+                                with _FAN_CURVE_LOCK:
+                                    _FAN_LAST_SENT[fan_name] = (duty, now)
+            except Exception:
+                pass
+            time.sleep(1.0)
+        else:
+            time.sleep(1.0)
+
 def detect_system_lang():
     """检测操作系统默认界面语言: 中文返回 'zh', 其余返回 'en'。"""
     try:
@@ -4612,6 +4812,30 @@ class Handler(BaseHTTPRequestHandler):
             self._send({"ok": True, "speeds": MODE_SPEEDS})
         elif p.path == "/api/oc":
             self._send({"ok": True, "oc": oc_get_status()})
+        elif p.path == "/api/fan_curve":
+            qs = parse_qs(p.query)
+            name = (qs.get("name") or [""])[0].strip()
+            with _FAN_CURVE_LOCK:
+                curves = {k: {"enabled": v["enabled"], "mode": v.get("mode") or _normalize_fan_mode(None, v["points"]), "points": [list(pt) for pt in v["points"]], "max_rpm": v.get("max_rpm")} for k, v in _FAN_CURVES.items()}
+            st = lhm_direct.get_status() if (HAS_LHM_DIRECT and lhm_direct is not None) else None
+            cpu_temp = (st or {}).get("cpu", {}).get("temp")
+            fans_list = (st or {}).get("fans") or []
+            if name:
+                cur = curves.get(name) or {"enabled": False, "mode": "balanced", "points": [list(pt) for pt in DEFAULT_FAN_CURVE], "max_rpm": None}
+                finfo = next((f for f in fans_list if f.get("name") == name), None)
+                self._send({
+                    "ok": True,
+                    "name": name,
+                    "enabled": cur["enabled"],
+                    "mode": cur.get("mode", "balanced"),
+                    "points": cur["points"],
+                    "max_rpm": cur.get("max_rpm"),
+                    "temp": cpu_temp,
+                    "rpm": finfo.get("rpm") if finfo else None,
+                    "pct": finfo.get("pct") if finfo else None,
+                })
+            else:
+                self._send({"ok": True, "curves": curves, "temp": cpu_temp})
         elif p.path == "/api/music_audio":
             try:
                 av = _loopback_available()
@@ -4868,6 +5092,39 @@ class Handler(BaseHTTPRequestHandler):
                             "oc": oc_get_status()})
             except Exception as e:
                 self._send({"ok": False, "error": str(e)})
+        elif p.path == "/api/fan_curve":
+            try:
+                length = int(self.headers.get("Content-Length", 0) or 0)
+                raw = self.rfile.read(length) if length else b"{}"
+                data = json.loads(raw.decode("utf-8"))
+                name = (data.get("name") or "").strip()
+                if not name:
+                    self._send({"ok": False, "error": "缺少风扇名称"}, 400)
+                    return
+                enabled = bool(data.get("enabled", True))
+                mode = data.get("mode")
+                points = data.get("points") or DEFAULT_FAN_CURVE
+                saved = save_fan_curve(name, enabled, points, mode=mode)
+                applied_ok = _apply_fan_curve_now(name, saved["enabled"], saved["points"])
+                self._send({"ok": True, "name": name, "enabled": saved["enabled"],
+                            "mode": saved.get("mode", "balanced"),
+                            "points": saved["points"], "max_rpm": saved.get("max_rpm"),
+                            "applied": bool(applied_ok)})
+            except Exception as e:
+                self._send({"ok": False, "error": str(e)})
+        elif p.path == "/api/fan_calibrate":
+            try:
+                length = int(self.headers.get("Content-Length", 0) or 0)
+                raw = self.rfile.read(length) if length else b"{}"
+                data = json.loads(raw.decode("utf-8"))
+                name = (data.get("name") or "").strip()
+                if not name:
+                    self._send({"ok": False, "error": "缺少风扇名称"}, 400)
+                    return
+                max_rpm = _calibrate_fan_max_rpm(name)
+                self._send({"ok": True, "name": name, "max_rpm": max_rpm})
+            except Exception as e:
+                self._send({"ok": False, "error": str(e)})
         elif p.path == "/api/service":
             # 后台服务控制: {"action": "restart"|"stop"} —— 响应发出后延迟执行
             try:
@@ -5078,6 +5335,7 @@ def main():
         except Exception:
             pass
     _hide_console_window()  # 先隐藏控制台, 再启动服务 (全屏游戏期间不出窗)
+    load_fan_curves()       # 服务监听前预加载所有风扇曲线与校准转速, 避免首帧请求竞态
     httpd = ThreadingHTTPServer((WEB_HOST, WEB_PORT), Handler)
     # 启动后台线程: 等 OpenRGB/VIA 就绪后, 从 config.ini 恢复灯光
     threading.Thread(target=_restore_lighting_from_config, daemon=True).start()
@@ -5089,6 +5347,8 @@ def main():
     threading.Thread(target=_rainbow_worker, daemon=True).start()
     # 启动流光常驻驱动线程 (主板/内存/显卡逐 LED 渐变 + 键鼠同步; 关闭浏览器后仍持续流动)
     threading.Thread(target=_flow_worker, daemon=True).start()
+    # 启动主板风扇策略曲线后台线程
+    threading.Thread(target=_fan_curve_worker, daemon=True).start()
     log("WebRGB 灯光控制台已启动:")
     log("  -> http://%s:%d" % (WEB_HOST, WEB_PORT))
     log("  (请确保 OpenRGB 已开 SDK Server 并以管理员运行)")

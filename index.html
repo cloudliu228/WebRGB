@@ -1075,6 +1075,7 @@ html[data-theme="dark"] { background: #0b1022; }
 }
 [data-theme="dark"] {
   --surface: rgba(30,34,56,.38);
+  --surface-2: rgba(255,255,255,.075);
   --bar-bg: rgba(14,16,30,.36);
 }
 .card { background: linear-gradient(135deg, rgba(255,255,255,.90) 0%, rgba(255,255,255,.70) 100%); }
@@ -1760,16 +1761,41 @@ html[data-skin="graphite"][data-theme="light"] .mode:not(.sel):hover {
     0 12px 26px -10px rgba(48,58,136,.26);
 }
 html[data-skin="graphite"][data-theme="light"] .mode.sel.off-on {
-  color: #141b2d;
-  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(240,244,255,.78));
-  border-color: rgba(255,255,255,.95);
-  box-shadow: inset 0 -2px 6px rgba(72,86,152,.10), inset 0 1px 0 #fff, 0 10px 24px -8px rgba(48,58,136,.24);
+  position: relative;
+  overflow: hidden;
+  color: #eef2fa;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    radial-gradient(115% 95% at 50% 48%, #454b5c 0%, #303544 58%, #222633 100%);
+  border-color: rgba(255,255,255,.32);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.38),
+    inset 0 -3px 8px rgba(0,0,0,.38),
+    0 0 0 3px rgba(38,44,68,.13),
+    0 10px 24px -8px rgba(34,40,64,.30);
+}
+html[data-skin="graphite"][data-theme="light"] .mode.sel.off-on:hover {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+    radial-gradient(115% 95% at 50% 48%, #4c5264 0%, #353b4b 58%, #262b38 100%);
+  border-color: rgba(255,255,255,.40);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.44),
+    inset 0 -3px 8px rgba(0,0,0,.40),
+    0 0 0 3px rgba(38,44,68,.16),
+    0 14px 28px -8px rgba(34,40,64,.38);
+}
+html[data-skin="graphite"][data-theme="light"] .mode.sel.off-on .en {
+  color: rgba(232,238,250,.72);
 }
 html[data-skin="graphite"][data-theme="light"] .mode::after {
   background:
     radial-gradient(90% 60% at 22% 8%, rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 62%),
     linear-gradient(128deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 34%, transparent 54%);
   opacity: .75;
+}
+html[data-skin="graphite"][data-theme="light"] .mode.sel.off-on::after {
+  opacity: .48;
 }
 html[data-skin="graphite"][data-theme="light"] .color-card .tg,
 html[data-skin="graphite"][data-theme="light"] .svc-btn,
@@ -1903,9 +1929,13 @@ html[data-skin="graphite"][data-theme="light"] .color-card .tg.tg-icon.sel {
     0 8px 20px -8px rgba(48,58,136,.24);
 }
 html[data-skin="graphite"][data-theme="light"] .metric {
-  background-color: rgba(255,255,255,.32);
-  border-color: rgba(255,255,255,.62);
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.86), 0 10px 26px -14px rgba(48,58,136,.22);
+  background-color: rgba(255,255,255,.68);
+  border-color: rgba(255,255,255,.94);
+  box-shadow:
+    inset 0 1.5px 0 #ffffff,
+    inset 0 -1px 0 rgba(72,86,152,.10),
+    0 4px 10px -2px rgba(44,56,128,.16),
+    0 16px 34px -8px rgba(44,56,128,.32);
 }
 /* 第二主题(深色毛玻璃)灯光模式按钮与内层控件: 高透烟熏暗色玻璃 + 立体棱边高光 */
 html[data-skin="graphite"][data-theme="dark"] .mode {
@@ -1947,6 +1977,38 @@ html[data-skin="graphite"][data-theme="dark"] .mode.sel.has-color::after {
     linear-gradient(128deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.09) 34%, transparent 54%);
   opacity: .85;
 }
+html[data-skin="graphite"][data-theme="dark"] .mode.sel.off-on {
+  color: #eef2fa;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
+    radial-gradient(115% 95% at 50% 48%, #454b5c 0%, #303544 58%, #222633 100%);
+  border-color: rgba(255,255,255,.32);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.38),
+    inset 0 -3px 8px rgba(0,0,0,.45),
+    0 0 0 3px rgba(255,255,255,.10),
+    0 12px 26px -10px rgba(0,0,0,.72);
+}
+html[data-skin="graphite"][data-theme="dark"] .mode.sel.off-on:hover {
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px),
+    radial-gradient(115% 95% at 50% 48%, #4c5264 0%, #353b4b 58%, #262b38 100%);
+  border-color: rgba(255,255,255,.40);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.44),
+    inset 0 -3px 8px rgba(0,0,0,.48),
+    0 0 0 3px rgba(255,255,255,.14),
+    0 14px 28px -8px rgba(0,0,0,.78);
+}
+html[data-skin="graphite"][data-theme="dark"] .mode.sel.off-on .en {
+  color: rgba(232,238,250,.72);
+}
+html[data-skin="graphite"][data-theme="dark"] .mode.sel.off-on::after {
+  background:
+    radial-gradient(90% 60% at 22% 8%, rgba(255,255,255,.45) 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(128deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 34%, transparent 54%);
+  opacity: .48;
+}
 html[data-skin="graphite"][data-theme="dark"] .color-card .tg,
 html[data-skin="graphite"][data-theme="dark"] .svc-btn,
 html[data-skin="graphite"][data-theme="dark"] .dev-refresh,
@@ -1987,12 +2049,18 @@ html[data-skin="graphite"][data-theme="dark"] .color-card .tg.tg-icon.sel {
     0 6px 18px -6px color-mix(in srgb, var(--dev-c, var(--accent)) 45%, transparent);
 }
 html[data-skin="graphite"][data-theme="dark"] .metric {
+  background-color: rgba(20,25,42,.62);
+  background-image:
+    radial-gradient(120% 85% at 80% 100%, var(--metric-glow, rgba(51,222,156,0.16)) 0%, rgba(17,20,27,0) 68%),
+    linear-gradient(126deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.025) 36%, rgba(255,255,255,.065) 62%, rgba(255,255,255,.018) 100%),
+    radial-gradient(90% 45% at 20% 0%, rgba(255,255,255,.085) 0%, transparent 72%),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 39px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 40px);
   border-color: rgba(255,255,255,.22);
   box-shadow:
     0 14px 32px -14px rgba(0,0,0,.78),
     inset 0 1px 0 rgba(255,255,255,.24),
     inset 0 -1px 0 rgba(0,0,0,.45),
-    inset 0 0 0 1px rgba(255,255,255,.06);
+    inset 0 0 0 1px rgba(255,255,255,.07);
 }
 html[data-skin="graphite"][data-theme="dark"] .mode:hover .mode-fx-ring,
 html[data-skin="graphite"][data-theme="dark"] .mode:hover .mode-fx-shine,
@@ -5635,7 +5703,8 @@ html[data-skin="graphite"]:root .wrap {
 /* ---------- 主题 2 (深色石墨毛玻璃): 深邃烟熏磨砂玻璃质感 + Spotlight Card 边框特效 ---------- */
 html[data-skin="graphite"][data-theme="dark"] .float-panel,
 html[data-skin="graphite"][data-theme="dark"] .tabs,
-html[data-skin="graphite"][data-theme="dark"] .card {
+html[data-skin="graphite"][data-theme="dark"] .card,
+html[data-skin="graphite"][data-theme="dark"] .metric {
   --base: 220;
   --spread: 180;
   --border-size: 2px;
@@ -5742,10 +5811,26 @@ html[data-skin="graphite"][data-theme="dark"] .card {
     linear-gradient(150deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.02) 36%, rgba(255,255,255,.005) 64%, rgba(255,255,255,.05) 100%);
   background-attachment: fixed, scroll, scroll, scroll;
 }
+html[data-skin="graphite"][data-theme="dark"] .metric {
+  background-image:
+    radial-gradient(
+      var(--spotlight-size) var(--spotlight-size) at
+      calc(var(--x, -9999) * 1px)
+      calc(var(--y, -9999) * 1px),
+      hsl(var(--hue, 220) 100% 70% / 0.13), transparent 72%
+    ),
+    radial-gradient(120% 85% at 80% 100%, var(--metric-glow, rgba(51,222,156,0.16)) 0%, rgba(17,20,27,0) 68%),
+    linear-gradient(126deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.025) 36%, rgba(255,255,255,.065) 62%, rgba(255,255,255,.018) 100%),
+    radial-gradient(90% 45% at 20% 0%, rgba(255,255,255,.085) 0%, transparent 72%),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 39px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 40px);
+  background-attachment: fixed, scroll, scroll, scroll, scroll;
+}
 html[data-skin="graphite"][data-theme="dark"] .tabs::before,
 html[data-skin="graphite"][data-theme="dark"] .tabs::after,
 html[data-skin="graphite"][data-theme="dark"] .card::before,
-html[data-skin="graphite"][data-theme="dark"] .card::after {
+html[data-skin="graphite"][data-theme="dark"] .card::after,
+html[data-skin="graphite"][data-theme="dark"] .metric::before,
+html[data-skin="graphite"][data-theme="dark"] .metric::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -5763,8 +5848,13 @@ html[data-skin="graphite"][data-theme="dark"] .card::after {
   mask-composite: exclude;
   opacity: 1;
 }
+html[data-skin="graphite"][data-theme="dark"] .metric::before,
+html[data-skin="graphite"][data-theme="dark"] .metric::after {
+  z-index: 22;
+}
 html[data-skin="graphite"][data-theme="dark"] .tabs::before,
-html[data-skin="graphite"][data-theme="dark"] .card::before {
+html[data-skin="graphite"][data-theme="dark"] .card::before,
+html[data-skin="graphite"][data-theme="dark"] .metric::before {
   background-image: radial-gradient(
     calc(var(--spotlight-size) * 0.85) calc(var(--spotlight-size) * 0.85) at
     calc(var(--x, -9999) * 1px)
@@ -5774,7 +5864,8 @@ html[data-skin="graphite"][data-theme="dark"] .card::before {
   filter: brightness(1.65);
 }
 html[data-skin="graphite"][data-theme="dark"] .tabs::after,
-html[data-skin="graphite"][data-theme="dark"] .card::after {
+html[data-skin="graphite"][data-theme="dark"] .card::after,
+html[data-skin="graphite"][data-theme="dark"] .metric::after {
   background-image: radial-gradient(
     calc(var(--spotlight-size) * 0.5) calc(var(--spotlight-size) * 0.5) at
     calc(var(--x, -9999) * 1px)
@@ -5785,7 +5876,216 @@ html[data-skin="graphite"][data-theme="dark"] .card::after {
 @media (hover: none), (prefers-reduced-motion: reduce) {
   html[data-skin="graphite"][data-theme="dark"] .float-panel::after,
   html[data-skin="graphite"][data-theme="dark"] .tabs::after,
-  html[data-skin="graphite"][data-theme="dark"] .card::after { display: none; }
+  html[data-skin="graphite"][data-theme="dark"] .card::after,
+  html[data-skin="graphite"][data-theme="dark"] .metric::after { display: none; }
+}
+
+/* ---------- 主板风扇曲线设置按钮与弹窗 ---------- */
+.fan-gear-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 25;
+  width: 26px; height: 26px; padding: 0; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  opacity: .72; transition: opacity .15s, color .15s, background .15s, border-color .15s, transform .12s;
+}
+.fan-gear-btn:hover { opacity: 1; color: var(--accent); border-color: var(--accent-line); background: var(--surface); }
+.fan-gear-btn:active { transform: scale(.92); }
+.fan-gear-btn.active { opacity: 1; color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.fan-gear-btn svg { width: 14px; height: 14px; display: block; pointer-events: none; }
+html[data-skin="graphite"][data-theme="dark"] .fan-gear-btn {
+  color: rgba(255,255,255,.78); border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.08);
+}
+html[data-skin="graphite"][data-theme="dark"] .fan-gear-btn:hover,
+html[data-skin="graphite"][data-theme="dark"] .fan-gear-btn.active {
+  color: #ffffff; border-color: rgba(255,255,255,.60); background: rgba(255,255,255,.18);
+}
+
+.fc-window { width: min(560px, 94vw) !important; max-width: 94vw !important; }
+.fc-meta-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 13px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap;
+}
+.fc-meta-title { font-weight: 700; color: var(--text); }
+.fc-meta-right { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.fc-live-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+  margin-bottom: 12px; font-size: 12.5px; color: var(--muted);
+}
+.fc-live-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.fc-canvas-wrap {
+  position: relative; width: 100%; height: 270px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); overflow: hidden; margin-bottom: 12px;
+}
+#fanCurveCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.fc-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.fc-presets { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fc-presets button {
+  height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.fc-submit .apply {
+  width: auto !important; margin: 0 !important;
+  height: 34px !important; padding: 0 16px !important; font-size: 13px !important;
+  border-radius: 9px !important;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+}
+.fc-presets button:hover { color: var(--text); border-color: var(--accent-line); background: var(--accent-soft); }
+.fc-presets button.sel {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+  box-shadow: 0 2px 8px -2px var(--accent-line);
+}
+.fc-glide,
+.fc-indicator { display: none; }
+html:not([data-skin="te"]) .fc-presets {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface-2);
+  height: 34px; box-sizing: border-box;
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-presets {
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.16);
+}
+html:not([data-skin="te"]) .fc-glide {
+  display: block; position: absolute; left: 0; top: 0; width: 0; height: 0;
+  border-radius: 999px; z-index: 0; pointer-events: none; opacity: 0;
+  background: rgba(20,24,30,.07);
+  transition: transform 300ms cubic-bezier(.32,.72,0,1),
+              width 300ms cubic-bezier(.32,.72,0,1),
+              height 300ms cubic-bezier(.32,.72,0,1),
+              opacity 180ms ease;
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-glide {
+  background: rgba(255,255,255,.10);
+}
+html:not([data-skin="te"]) .fc-glide[data-visible] { opacity: 1; }
+html:not([data-skin="te"]) .fc-indicator {
+  display: block; position: absolute; top: 3px; bottom: 3px; left: 0; width: 0;
+  border-radius: 999px; z-index: 0; pointer-events: none; opacity: 0;
+  background: var(--accent);
+  box-shadow: 0 2px 8px -2px var(--accent-line);
+  transition: transform 380ms cubic-bezier(.32,.72,0,1),
+              width 380ms cubic-bezier(.32,.72,0,1),
+              opacity 180ms ease;
+}
+html:not([data-skin="te"]) .fc-indicator[data-visible] { opacity: 1; }
+html:not([data-skin="te"]) .fc-presets button {
+  position: relative; z-index: 1; height: 26px; padding: 0 13px;
+  border-radius: 999px; border: 0;
+  background: transparent !important; box-shadow: none !important;
+  color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1;
+  transition: color 280ms cubic-bezier(.4,0,.2,1);
+}
+html:not([data-skin="te"]) .fc-presets button:hover:not(.sel) { color: var(--text); }
+html:not([data-skin="te"]) .fc-presets button.sel { color: #ffffff; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-skin="te"]) .fc-glide,
+  html:not([data-skin="te"]) .fc-indicator { transition: opacity 180ms ease; }
+}
+/* Theme 5 (Fluent 2): 小圆角矩形 */
+html[data-skin="fluent"] .fc-presets {
+  border-radius: 6px;
+}
+html[data-skin="fluent"] .fc-glide,
+html[data-skin="fluent"] .fc-indicator,
+html[data-skin="fluent"] .fc-presets button {
+  border-radius: 4px;
+}
+/* Theme 6 (Endfield): 直角矩形 + 文字居中对齐 */
+html[data-skin="endfield"] .fc-presets {
+  border-radius: 0;
+  padding: 2px;
+  gap: 2px;
+}
+html[data-skin="endfield"] .fc-glide {
+  border-radius: 0;
+}
+html[data-skin="endfield"] .fc-indicator {
+  top: 2px;
+  bottom: 2px;
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-skin="endfield"] .fc-presets button {
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: normal;
+  text-align: center;
+}
+.fc-cal-btn {
+  height: 24px; padding: 0 9px; margin-left: 6px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; vertical-align: middle;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.fc-cal-btn:hover { color: var(--text); border-color: var(--accent-line); background: var(--accent-soft); }
+.fc-cal-btn:disabled { opacity: .55; cursor: wait; }
+.fc-submit { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.fc-status {
+  position: absolute; left: 46px; bottom: 34px; z-index: 4; margin: 0;
+  font-size: 11.5px; font-weight: 600; color: var(--muted);
+  pointer-events: none; min-height: 16px;
+}
+.fc-status.ok { color: var(--ok); }
+.fc-status.err { color: var(--err); }
+[data-theme="dark"] .fc-canvas-wrap {
+  background: rgba(10,14,26,.74);
+  border-color: rgba(255,255,255,.30);
+}
+[data-theme="dark"] .fc-status {
+  color: rgba(235,240,255,.86);
+  text-shadow: 0 1px 3px rgba(0,0,0,.55);
+}
+html[data-skin="graphite"][data-theme="dark"] #fanCurveModal.settings-overlay {
+  background: rgba(6,9,18,.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-window {
+  background: rgba(18,22,38,.92) !important;
+  background-image: linear-gradient(145deg, rgba(36,42,72,.90), rgba(16,20,34,.95)) !important;
+  border-color: rgba(255,255,255,.32) !important;
+  box-shadow: 0 28px 64px -16px rgba(0,0,0,.88), inset 0 1px 0 rgba(255,255,255,.26) !important;
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-meta-row {
+  color: rgba(226,232,248,.82);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-live-row {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.26);
+  color: rgba(226,232,248,.84);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-live-val {
+  color: #ffffff;
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-cal-btn {
+  color: rgba(240,244,255,.92);
+  background: rgba(255,255,255,.10);
+  border-color: rgba(255,255,255,.34);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-cal-btn:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,.18);
+  border-color: rgba(255,255,255,.52);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-presets {
+  border-color: rgba(255,255,255,.26);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-presets button {
+  color: rgba(228,234,250,.78);
+}
+html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel) {
+  color: #ffffff;
 }
 </style>
 </head>
@@ -5868,6 +6168,46 @@ html[data-skin="graphite"][data-theme="dark"] .card::after {
         </svg>
       </button>
       <div class="theme-menu" id="themeMenu" role="menu"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主板风扇转速曲线策略弹窗 -->
+  <div class="settings-overlay" id="fanCurveOverlay" style="display:none">
+    <div class="settings-window fc-window" id="fanCurveWindow" role="dialog" aria-modal="true">
+      <div class="settings-head">
+        <span class="settings-title" id="fanCurveTitle">风扇转速策略</span>
+        <button class="settings-close" id="fanCurveClose" title="关闭" aria-label="关闭">×</button>
+      </div>
+      <div class="settings-body">
+        <div class="fc-meta-row">
+          <span class="fc-meta-title">温度 - 占空比曲线</span>
+          <div class="fc-meta-right">
+            <span id="fanCurveHint">7 点 · 可拖拽</span>
+          </div>
+        </div>
+        <div class="fc-live-row">
+          <span>当前 CPU 温度：<b class="fc-live-val" id="fanCurveTemp">--.- °C</b></span>
+          <span>当前转速：<b class="fc-live-val" id="fanCurveRpm">-- RPM</b><button type="button" class="fc-cal-btn" id="fanCurveCalibrate" title="短暂满转 4 秒实测该风扇最高转速并更新曲线竖坐标">转速校准</button></span>
+          <span>目标占空比：<b class="fc-live-val" id="fanCurveDuty">-- %</b></span>
+        </div>
+        <div class="fc-canvas-wrap">
+          <canvas id="fanCurveCanvas"></canvas>
+          <div class="fc-status" id="fanCurveStatus"></div>
+        </div>
+        <div class="fc-actions">
+          <div class="fc-presets" id="fcPresetsTrack" role="radiogroup" aria-label="风扇策略模式">
+            <span class="fc-glide" id="fcGlide" aria-hidden="true"></span>
+            <span class="fc-indicator" id="fcIndicator" aria-hidden="true"></span>
+            <button type="button" data-fc-mode="quiet">静音</button>
+            <button type="button" data-fc-mode="balanced">均衡</button>
+            <button type="button" data-fc-mode="full">满转</button>
+            <button type="button" data-fc-mode="custom">自定义</button>
+          </div>
+          <div class="fc-submit">
+            <button type="button" class="apply" id="fanCurveApply" style="padding:8px 16px;font-size:13px;">应用策略</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -9312,17 +9652,6 @@ window._spotlightCards = _spotlightCards;
         outA = max(outA, clamp(ha, 0.0, 1.0));
       }
 
-      // 轻点外扩脉冲光环
-      if (uFlareK > 0.001) {
-        float k = 1.0 - uFlareK;
-        float ringE = 1.0 - k * k * k;
-        float rd = abs(d - ringE * 18.0);
-        float rMask = smoothstep(2.4 + 3.0 * ringE, 0.0, rd);
-        float ra = rMask * 0.70 * pow(uFlareK, 1.6);
-        outCol += uMid * ra;
-        outA = max(outA, clamp(ra, 0.0, 1.0));
-      }
-
       outCol *= uOpacity;
       outA = clamp(outA * uOpacity, 0.0, 1.0);
       gl_FragColor = vec4(clamp(outCol, 0.0, 1.0), outA);
@@ -9997,13 +10326,10 @@ function renderSparkState(key, st, now) {
       x2, base - y2 * plotH
     );
   }
-  if (shiftX > 0.01) {
-    linePath.lineTo(W, base - v[n - 1] * plotH);
-  }
 
   // 1) 多段渐变填充区域 (0.30 -> 0.08 -> 0)
   const areaPath = new Path2D(linePath);
-  areaPath.lineTo(W, H);
+  areaPath.lineTo(W + shiftX, H);
   areaPath.lineTo(0, H);
   areaPath.closePath();
   ctx.fillStyle = st.areaGrad;
@@ -10020,9 +10346,9 @@ function renderSparkState(key, st, now) {
   ctx.lineWidth = 2.6;
   ctx.stroke(linePath);
 
-  // 3) 实时/回溯点坐标
+  // 3) 实时/回溯点坐标 (随 shiftX 同步右缘位置, 避免抖动)
   const du = clamp01(st.dotU.x);
-  const dotX = Math.min(W, du * W + shiftX * du);
+  const dotX = Math.min(W - 4, du * W + (du < 0.999 ? shiftX * du : 0));
   const dotY = base - valueAt(du, v) * plotH;
 
   // 4) 拖拽垂直参考线
@@ -10094,14 +10420,15 @@ function sparkAnimFrame(ts) {
 
     // 水平子像素平滑滚动 (250ms 采样周期内匀速左移 1 格)
     if (st.scrollX > 0) {
-      st.scrollX = Math.max(0, st.scrollX - dt / 0.25);
+      st.scrollX = Math.max(0, st.scrollX - dt / 0.26);
     }
 
     if (!st.seriesSettled) {
       const cur = st.curSeries;
       const vel = st.curVel;
       const tgt = st.toSeries;
-      const sp = st.isInitialMorph ? SPRING_SELECT : SPRING_SCRUB;
+      // 临界阻尼弹簧 (ζ≈1.0), 彻底消除欠阻尼过冲导致的波形上下抖动
+      const sp = st.isInitialMorph ? { stiffness: 150, damping: 24.5 } : { stiffness: 210, damping: 29.0 };
       const h = dt / 4;
       let allSettled = true;
       for (let i = 0; i < tgt.length; i++) {
@@ -10334,9 +10661,19 @@ function renderFans(fans) {
       const el = document.createElement("div");
       el.className = "metric";
       const safe = f.name.replace(/[^A-Za-z0-9]/g, "");
-    el.innerHTML = `<div class="m-top"><div class="m-label">${f.name}</div>` +
-      `<div class="m-val" id="fanV_${safe}">--</div></div>` +
-      `<div class="spark-wrap"><canvas class="spark" id="spFan${safe}"></canvas></div>`;
+      el.innerHTML = `<div class="m-top"><div class="m-label">${f.name}</div>` +
+        `<div class="m-val" id="fanV_${safe}">--</div></div>` +
+        `<button type="button" class="fan-gear-btn" data-fan="${f.name}" title="设置 ${f.name} 转速曲线" aria-label="设置 ${f.name} 转速曲线">` +
+          `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
+            `<circle cx="12" cy="12" r="3"/>` +
+            `<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>` +
+          `</svg>` +
+        `</button>` +
+        `<div class="spark-wrap"><canvas class="spark" id="spFan${safe}"></canvas></div>`;
+      el.querySelector(".fan-gear-btn").onclick = (ev) => {
+        ev.stopPropagation();
+        openFanCurveModal(f.name);
+      };
       box.appendChild(el);
     });
   }
@@ -10347,7 +10684,545 @@ function renderFans(fans) {
     drawSpark("Fan" + safe, FAN_COLORS[i % FAN_COLORS.length]);
     updateSparkMetric("Fan" + safe, vEl, f.rpm, "RPM");
   });
+  _syncFanGearStates();
+  if (typeof _fanCurveLiveUpdate === "function") _fanCurveLiveUpdate(fans);
 }
+
+// ============ 主板风扇转速曲线策略弹窗 ============
+const _FC_DEFAULT = [[20, 40], [40, 40], [60, 65], [70, 65], [80, 65], [90, 95], [100, 100]];
+const _FC_PRESETS = {
+  quiet:    [[20, 25], [40, 30], [60, 45], [70, 55], [80, 70], [90, 88], [100, 100]],
+  balanced: [[20, 40], [40, 40], [60, 65], [70, 65], [80, 65], [90, 95], [100, 100]],
+  full:     [[20, 100], [40, 100], [60, 100], [70, 100], [80, 100], [90, 100], [100, 100]],
+};
+const _fcState = {
+  fanName: "",
+  enabled: false,
+  mode: "balanced",
+  points: _FC_DEFAULT.map(p => [...p]),
+  dragIdx: -1,
+  hoverIdx: -1,
+  liveTemp: null,
+  liveRpm: null,
+  curvesMap: {},
+};
+
+function _detectFcMode(pts) {
+  const eq = (a, b) => a && b && a.length === b.length && a.every((p, i) => p[0] === b[i][0] && p[1] === b[i][1]);
+  if (eq(pts, _FC_PRESETS.quiet)) return "quiet";
+  if (eq(pts, _FC_PRESETS.balanced)) return "balanced";
+  if (eq(pts, _FC_PRESETS.full)) return "full";
+  return "custom";
+}
+
+let _fcPlaced = false;
+function _placeFcIndicator(animate) {
+  const track = document.getElementById("fcPresetsTrack");
+  const ind = document.getElementById("fcIndicator");
+  if (!track || !ind) return;
+  const btn = track.querySelector("[data-fc-mode].sel");
+  if (!btn || btn.offsetWidth === 0) return;
+  if (!animate) ind.style.transition = "none";
+  ind.style.transform = `translateX(${btn.offsetLeft}px)`;
+  ind.style.width = `${btn.offsetWidth}px`;
+  ind.dataset.visible = "";
+  if (!animate) {
+    void ind.offsetWidth;
+    ind.style.transition = "";
+  }
+}
+
+function _syncFcModeBtns(mode, animate = true) {
+  _fcState.mode = mode;
+  document.querySelectorAll("[data-fc-mode]").forEach(btn => {
+    btn.classList.toggle("sel", btn.dataset.fcMode === mode);
+  });
+  _placeFcIndicator(animate && _fcPlaced);
+  _fcPlaced = true;
+}
+
+function _evalFcDuty(pts, temp) {
+  if (!pts.length) return 60;
+  if (temp <= pts[0][0]) return pts[0][1];
+  if (temp >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [t0, d0] = pts[i], [t1, d1] = pts[i + 1];
+    if (temp >= t0 && temp <= t1) {
+      return t1 === t0 ? d1 : d0 + (d1 - d0) * ((temp - t0) / (t1 - t0));
+    }
+  }
+  return pts[pts.length - 1][1];
+}
+
+function _syncFanGearStates() {
+  document.querySelectorAll(".fan-gear-btn[data-fan]").forEach(btn => {
+    const c = _fcState.curvesMap[btn.dataset.fan];
+    btn.classList.toggle("active", !!(c && c.enabled));
+  });
+}
+
+function _applyFanMaxRpm(fanName, maxRpm) {
+  if (!fanName || !maxRpm || maxRpm <= 0) return;
+  const safe = fanName.replace(/[^A-Za-z0-9]/g, "");
+  SPARK_Y["Fan" + safe] = maxRpm;
+}
+
+function _fanCurveLiveUpdate(fans) {
+  const ov = document.getElementById("fanCurveOverlay");
+  if (!ov || ov.style.display === "none") return;
+  const f = (fans || []).find(x => x.name === _fcState.fanName);
+  if (f) _fcState.liveRpm = f.rpm;
+  const cpuTempEl = document.getElementById("cpuTemp");
+  if (cpuTempEl) {
+    const m = cpuTempEl.textContent.match(/([\d.]+)/);
+    if (m) _fcState.liveTemp = parseFloat(m[1]);
+  }
+  _updateFcLiveLabels();
+  _drawFanCurve();
+}
+
+function _updateFcLiveLabels() {
+  const tEl = document.getElementById("fanCurveTemp");
+  const rEl = document.getElementById("fanCurveRpm");
+  const dEl = document.getElementById("fanCurveDuty");
+  if (tEl) tEl.textContent = _fcState.liveTemp != null ? `${_fcState.liveTemp.toFixed(1)} °C` : "--.- °C";
+  if (rEl) rEl.textContent = _fcState.liveRpm != null ? `${_fcState.liveRpm} RPM` : "-- RPM";
+  if (dEl) {
+    const d = _fcState.liveTemp != null ? Math.round(_evalFcDuty(_fcState.points, _fcState.liveTemp)) : null;
+    dEl.textContent = d != null ? `${d} %` : "-- %";
+  }
+}
+
+function _fcGeo(w, h) {
+  const pad = { l: 40, r: 22, t: 22, b: 30 };
+  const pw = Math.max(40, w - pad.l - pad.r);
+  const ph = Math.max(40, h - pad.t - pad.b);
+  const toX = t => pad.l + ((t - 20) / 80) * pw;
+  const toY = d => pad.t + (1 - d / 100) * ph;
+  const fromX = x => Math.round(20 + ((x - pad.l) / pw) * 80);
+  const fromY = y => Math.round((1 - (y - pad.t) / ph) * 100);
+  return { pad, pw, ph, toX, toY, fromX, fromY };
+}
+
+function _drawFanCurve() {
+  const cv = document.getElementById("fanCurveCanvas");
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(rect.width * dpr) || cv.height !== Math.round(rect.height * dpr)) {
+    cv.width = Math.round(rect.width * dpr);
+    cv.height = Math.round(rect.height * dpr);
+  }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const cs = getComputedStyle(document.documentElement);
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  const accent = cs.getPropertyValue("--accent").trim() || "#4f46e5";
+  const muted = isDark ? "rgba(226, 232, 248, 0.84)" : (cs.getPropertyValue("--muted").trim() || "#64748b");
+  const gridCol = isDark ? "rgba(255, 255, 255, 0.20)" : (cs.getPropertyValue("--line").trim() || "rgba(128,128,128,0.18)");
+  const surface = cs.getPropertyValue("--surface").trim() || "#ffffff";
+  const { pad, pw, ph, toX, toY } = _fcGeo(w, h);
+  const pts = _fcState.points;
+
+  // 网格与坐标刻度
+  ctx.strokeStyle = gridCol;
+  ctx.lineWidth = 1;
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillStyle = muted;
+
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  [0, 50, 100].forEach(d => {
+    const y = Math.round(toY(d)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.fillText(String(d), pad.l - 8, y);
+  });
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  [20, 40, 60, 80, 100].forEach(t => {
+    const x = Math.round(toX(t)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillText(String(t), x, pad.t + ph + 8);
+  });
+
+  // 曲线下方淡色面积填充
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(toX(pts[0][0]), toY(0));
+  pts.forEach(([t, d]) => ctx.lineTo(toX(t), toY(d)));
+  ctx.lineTo(toX(pts[pts.length - 1][0]), toY(0));
+  ctx.closePath();
+  ctx.fillStyle = accent;
+  ctx.globalAlpha = 0.11;
+  ctx.fill();
+  ctx.restore();
+
+  // 选中/拖拽点的虚线辅助十字线
+  const activeIdx = _fcState.dragIdx >= 0 ? _fcState.dragIdx : _fcState.hoverIdx;
+  if (activeIdx >= 0 && pts[activeIdx]) {
+    const ax = toX(pts[activeIdx][0]), ay = toY(pts[activeIdx][1]);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.45;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(ax, pad.t); ctx.lineTo(ax, pad.t + ph); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad.l, ay); ctx.lineTo(pad.l + pw, ay); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 主折线
+  ctx.beginPath();
+  pts.forEach(([t, d], i) => {
+    if (i === 0) ctx.moveTo(toX(t), toY(d));
+    else ctx.lineTo(toX(t), toY(d));
+  });
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  // 实时当前温度竖向虚线 + 当前工况点（按主题配色）
+  if (_fcState.liveTemp != null) {
+    const ct = Math.max(20, Math.min(100, _fcState.liveTemp));
+    const cd = _evalFcDuty(pts, ct);
+    const lx = toX(ct), ly = toY(cd);
+    const skin = document.documentElement.getAttribute("data-skin") || "graphite";
+    const liveCol = skin === "endfield" ? "#FFFA00"
+                  : skin === "fluent"   ? "#0078D4"
+                  : skin === "material" ? "#7E57C2"
+                  : skin === "te"       ? "#ff4b12"
+                  : "#8B5CF6";
+    ctx.save();
+    if (skin === "endfield") {
+      ctx.lineCap = "butt";
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = 1;
+      ctx.strokeStyle = "#161616";
+      ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.moveTo(lx, pad.t); ctx.lineTo(lx, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([4, 6]);
+      ctx.lineDashOffset = 0;
+      ctx.strokeStyle = "#FFFA00";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(lx, pad.t); ctx.lineTo(lx, pad.t + ph); ctx.stroke();
+    } else {
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = liveCol;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(lx, pad.t); ctx.lineTo(lx, pad.t + ph); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = liveCol;
+    ctx.fill();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = skin === "endfield" ? "#161616" : "#ffffff";
+    ctx.stroke();
+  }
+
+  // 7 个可拖拽控制点
+  pts.forEach(([t, d], i) => {
+    const x = toX(t), y = toY(d);
+    const isAct = i === activeIdx;
+    if (isAct) {
+      ctx.beginPath();
+      ctx.arc(x, y, 12, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.16;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, 6.2, 0, Math.PI * 2);
+    ctx.fillStyle = isAct ? accent : surface;
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = isAct ? "#ffffff" : accent;
+    ctx.stroke();
+    if (isAct) {
+      ctx.beginPath();
+      ctx.arc(x, y, 7.6, 0, Math.PI * 2);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      // 悬浮/拖拽数值提示
+      const label = `${t}°C · ${d}%`;
+      ctx.font = "600 11px system-ui, sans-serif";
+      const tw = ctx.measureText(label).width + 12;
+      const bx = Math.min(Math.max(pad.l, x - tw / 2), w - pad.r - tw);
+      const by = y > pad.t + 28 ? y - 28 : y + 14;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, 20, 6);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, bx + tw / 2, by + 10);
+    }
+  });
+}
+
+async function openFanCurveModal(fanName) {
+  _fcState.fanName = fanName;
+  _fcState.dragIdx = -1;
+  _fcState.hoverIdx = -1;
+  _fcPlaced = false;
+  const ov = document.getElementById("fanCurveOverlay");
+  const titleEl = document.getElementById("fanCurveTitle");
+  const stEl = document.getElementById("fanCurveStatus");
+  if (titleEl) titleEl.textContent = `${fanName} · 转速策略`;
+  if (stEl) { stEl.className = "fc-status"; stEl.textContent = ""; }
+  ov.style.display = "flex";
+  try {
+    const r = await apiFetch("/api/fan_curve?name=" + encodeURIComponent(fanName));
+    const d = await r.json();
+    if (d.ok) {
+      _fcState.enabled = !!d.enabled;
+      _fcState.points = (d.points && d.points.length >= 2) ? d.points.map(p => [...p]) : _FC_DEFAULT.map(p => [...p]);
+      const mode = d.mode || _detectFcMode(_fcState.points);
+      _fcState.liveTemp = d.temp != null ? d.temp : _fcState.liveTemp;
+      _fcState.liveRpm = d.rpm != null ? d.rpm : _fcState.liveRpm;
+      _fcState.curvesMap[fanName] = { enabled: _fcState.enabled, mode, points: _fcState.points, max_rpm: d.max_rpm || null };
+      if (d.max_rpm) {
+        _applyFanMaxRpm(fanName, d.max_rpm);
+        if (stEl) stEl.textContent = `已校准最高转速：${d.max_rpm} RPM`;
+      }
+      _syncFcModeBtns(mode, false);
+      _syncFanGearStates();
+    }
+  } catch (e) {}
+  _updateFcLiveLabels();
+  requestAnimationFrame(() => {
+    _placeFcIndicator(false);
+    _drawFanCurve();
+  });
+}
+
+function closeFanCurveModal() {
+  const ov = document.getElementById("fanCurveOverlay");
+  if (ov) ov.style.display = "none";
+  _fcState.dragIdx = -1;
+}
+
+(() => {
+  const ov = document.getElementById("fanCurveOverlay");
+  const closeBtn = document.getElementById("fanCurveClose");
+  const cv = document.getElementById("fanCurveCanvas");
+  const applyBtn = document.getElementById("fanCurveApply");
+  const calBtn = document.getElementById("fanCurveCalibrate");
+  const stEl = document.getElementById("fanCurveStatus");
+  if (!ov || !cv) return;
+
+  if (closeBtn) closeBtn.onclick = closeFanCurveModal;
+  ov.addEventListener("click", (e) => { if (e.target === ov) closeFanCurveModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && ov.style.display !== "none") closeFanCurveModal();
+  });
+
+  const saveCurve = async (enableFlag) => {
+    try {
+      const r = await apiFetch("/api/fan_curve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: _fcState.fanName, enabled: enableFlag, mode: _fcState.mode, points: _fcState.points })
+      });
+      const d = await r.json();
+      if (d.ok) {
+        _fcState.enabled = !!d.enabled;
+        _fcState.mode = d.mode || _fcState.mode;
+        _fcState.curvesMap[_fcState.fanName] = {
+          enabled: _fcState.enabled,
+          mode: _fcState.mode,
+          points: _fcState.points.map(p => [...p]),
+          max_rpm: d.max_rpm || (_fcState.curvesMap[_fcState.fanName] && _fcState.curvesMap[_fcState.fanName].max_rpm) || null
+        };
+        _syncFanGearStates();
+        if (stEl) {
+          stEl.className = "fc-status ok";
+          stEl.textContent = _fcState.enabled ? "已应用风扇转速策略" : "已恢复主板默认温控";
+        }
+      } else if (stEl) {
+        stEl.className = "fc-status err";
+        stEl.textContent = d.error || "设置失败";
+      }
+    } catch (e) {
+      if (stEl) { stEl.className = "fc-status err"; stEl.textContent = "通信失败: " + e.message; }
+    }
+  };
+
+  if (applyBtn) applyBtn.onclick = () => {
+    _fcState.enabled = true;
+    saveCurve(true);
+  };
+  if (calBtn) calBtn.onclick = async () => {
+    if (!_fcState.fanName) return;
+    calBtn.disabled = true;
+    if (stEl) { stEl.className = "fc-status"; stEl.textContent = "正在满转校准最高转速（约 4 秒）…"; }
+    try {
+      const r = await apiFetch("/api/fan_calibrate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: _fcState.fanName })
+      });
+      const d = await r.json();
+      if (d && d.ok && d.max_rpm) {
+        _applyFanMaxRpm(_fcState.fanName, d.max_rpm);
+        if (!_fcState.curvesMap[_fcState.fanName]) _fcState.curvesMap[_fcState.fanName] = {};
+        _fcState.curvesMap[_fcState.fanName].max_rpm = d.max_rpm;
+        const safe = _fcState.fanName.replace(/[^A-Za-z0-9]/g, "");
+        if (hist["Fan" + safe] && hist["Fan" + safe].length >= 2) drawSpark("Fan" + safe);
+        if (stEl) {
+          stEl.className = "fc-status ok";
+          stEl.textContent = `校准完成：最高转速 ${d.max_rpm} RPM（已固化并更新曲线竖坐标）`;
+        }
+      } else if (stEl) {
+        stEl.className = "fc-status err";
+        stEl.textContent = (d && d.error) ? d.error : "校准失败";
+      }
+    } catch (e) {
+      if (stEl) { stEl.className = "fc-status err"; stEl.textContent = "校准请求失败: " + e.message; }
+    } finally {
+      calBtn.disabled = false;
+    }
+  };
+  document.querySelectorAll("[data-fc-mode]").forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.dataset.fcMode;
+      _syncFcModeBtns(mode, true);
+      if (mode !== "custom" && _FC_PRESETS[mode]) {
+        _fcState.points = _FC_PRESETS[mode].map(x => [...x]);
+      }
+      _fcState.enabled = true;
+      _drawFanCurve();
+      _updateFcLiveLabels();
+      saveCurve(true);
+    };
+  });
+
+  // GlidePillTabs 悬停/聚焦滑动指示层 (仅在主题 1/2 下可见)
+  const fcTrack = document.getElementById("fcPresetsTrack");
+  const fcGlide = document.getElementById("fcGlide");
+  if (fcTrack && fcGlide) {
+    let glideShown = false;
+    const placeGlide = (btn) => {
+      const bounds = fcTrack.getBoundingClientRect();
+      const rect = btn.getBoundingClientRect();
+      const x = rect.left - bounds.left + fcTrack.scrollLeft - fcTrack.clientLeft;
+      const y = rect.top - bounds.top + fcTrack.scrollTop - fcTrack.clientTop;
+      if (!glideShown) fcGlide.style.transition = "opacity 180ms ease";
+      fcGlide.style.transform = `translate(${x}px, ${y}px)`;
+      fcGlide.style.width = `${rect.width}px`;
+      fcGlide.style.height = `${rect.height}px`;
+      if (!glideShown) {
+        void fcGlide.offsetWidth;
+        fcGlide.style.transition = "";
+        glideShown = true;
+      }
+      fcGlide.dataset.visible = "";
+    };
+    const hideGlide = () => {
+      glideShown = false;
+      delete fcGlide.dataset.visible;
+    };
+    ["pointerover", "focusin"].forEach(type => {
+      fcTrack.addEventListener(type, (e) => {
+        const btn = e.target instanceof Element ? e.target.closest("[data-fc-mode]") : null;
+        if (btn && fcTrack.contains(btn)) placeGlide(btn);
+      });
+    });
+    fcTrack.addEventListener("pointerleave", hideGlide);
+    fcTrack.addEventListener("focusout", (e) => {
+      const inside = e.relatedTarget instanceof Node && fcTrack.contains(e.relatedTarget);
+      if (!inside && !fcTrack.matches(":hover")) hideGlide();
+    });
+    if (typeof ResizeObserver !== "undefined") {
+      let lastW = fcTrack.getBoundingClientRect().width;
+      new ResizeObserver(() => {
+        const w = fcTrack.getBoundingClientRect().width;
+        if (Math.abs(w - lastW) < 0.5) return;
+        lastW = w;
+        _placeFcIndicator(false);
+      }).observe(fcTrack);
+    }
+  }
+
+  const hitPoint = (e) => {
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const { toX, toY } = _fcGeo(rect.width, rect.height);
+    let best = -1, bestD = 18;
+    _fcState.points.forEach(([t, d], i) => {
+      const dist = Math.hypot(mx - toX(t), my - toY(d));
+      if (dist < bestD) { bestD = dist; best = i; }
+    });
+    return { best, mx, my, rect };
+  };
+
+  cv.addEventListener("pointerdown", (e) => {
+    const { best } = hitPoint(e);
+    if (best >= 0) {
+      _fcState.dragIdx = best;
+      cv.setPointerCapture(e.pointerId);
+      cv.style.cursor = "grabbing";
+      _drawFanCurve();
+    }
+  });
+
+  cv.addEventListener("pointermove", (e) => {
+    const rect = cv.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    if (_fcState.dragIdx >= 0) {
+      const idx = _fcState.dragIdx;
+      const pts = _fcState.points;
+      const { fromX, fromY } = _fcGeo(rect.width, rect.height);
+      const minT = idx === 0 ? 20 : pts[idx - 1][0] + 2;
+      const maxT = idx === pts.length - 1 ? 100 : pts[idx + 1][0] - 2;
+      const nt = idx === 0 ? 20 : (idx === pts.length - 1 ? 100 : Math.max(minT, Math.min(maxT, fromX(mx))));
+      const nd = Math.max(0, Math.min(100, fromY(my)));
+      pts[idx] = [nt, nd];
+      _syncFcModeBtns("custom");
+      _updateFcLiveLabels();
+      _drawFanCurve();
+      return;
+    }
+    const { best } = hitPoint(e);
+    if (best !== _fcState.hoverIdx) {
+      _fcState.hoverIdx = best;
+      cv.style.cursor = best >= 0 ? "grab" : "crosshair";
+      _drawFanCurve();
+    }
+  });
+
+  const endDrag = () => {
+    if (_fcState.dragIdx >= 0) {
+      _fcState.dragIdx = -1;
+      cv.style.cursor = _fcState.hoverIdx >= 0 ? "grab" : "crosshair";
+      _drawFanCurve();
+      if (_fcState.enabled) saveCurve(true);
+    }
+  };
+  cv.addEventListener("pointerup", endDrag);
+  cv.addEventListener("pointercancel", endDrag);
+
+  // 初始化时预拉取已保存的风扇曲线状态以点亮齿轮按钮并恢复校准的最高转速竖坐标
+  apiFetch("/api/fan_curve").then(r => r.json()).then(d => {
+    if (d && d.ok && d.curves) {
+      _fcState.curvesMap = d.curves;
+      Object.entries(d.curves).forEach(([fname, c]) => {
+        if (c && c.max_rpm) _applyFanMaxRpm(fname, c.max_rpm);
+      });
+      _syncFanGearStates();
+    }
+  }).catch(() => {});
+})();
 
 // 内存卡片动态渲染: 依据后端返回的 DIMM 列表 (槽位集合变化时重建 DOM, 有几个显示几个)
 // 标题 (品牌/型号 容量 x 数量) 由 /api/status 的 mem.title 提供; 无 DIMM 数据时整卡隐藏

@@ -20,6 +20,7 @@ _INIT_FAILED = False  # 初始化失败过一次就不再重试 (避免每次请
 _LAST = {}          # 最近一次完整快照
 _LAST_T = 0.0
 _REFRESH_MS = 600   # LHM 轮询周期参考值
+_SEEN_FANS = set()  # 曾经转过或配置过曲线的风扇名 (0 RPM 停转时仍保留卡片与曲线)
 
 # DLL 目录: 相对本脚本所在目录, 不写死绝对路径 (便于整体迁移/部署)
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -134,15 +135,30 @@ def _read():
                             gpu["fan_pct"] = pct
 
         elif ht == "Motherboard":
-            # 风扇/水泵转速 (含 sub 如 Nuvoton NCT6798D), 仅收集转速 > 0
+            # 风扇/水泵转速 (含 sub 如 Nuvoton NCT6798D), 仅收集转速 > 0; 同时匹配 Control%
+            ctrl_pcts = {}
+            for s in sensors:
+                if str(s.SensorType) == "Control":
+                    nm = s.Name or ""
+                    v = s.Value
+                    if v is not None:
+                        ctrl_pcts[nm] = round(float(v), 1)
             for s in sensors:
                 st = str(s.SensorType)
                 if st != "Fan":
                     continue
                 nm = s.Name or ""
                 v = s.Value
-                if v is not None and float(v) > 0:
-                    fans.append({"name": nm, "rpm": int(round(float(v)))})
+                if v is not None:
+                    rpm_f = float(v)
+                    if rpm_f > 0:
+                        _SEEN_FANS.add(nm)
+                    if rpm_f > 0 or nm in _SEEN_FANS:
+                        fans.append({
+                            "name": nm,
+                            "rpm": int(round(rpm_f)),
+                            "pct": ctrl_pcts.get(nm),
+                        })
 
         elif ht == "Memory":
             # 物理 DIMM: LHM 硬件名 "Brand - Model (#N)"; 传感器 "DIMM #N"=温度, "Capacity"=容量(GB)
@@ -196,6 +212,63 @@ def get_status():
             return dict(_LAST)
     except Exception:
         return None
+
+
+def _find_fan_control(comp, fan_name):
+    """在 Motherboard 及其 SubHardware 中查找指定名称的风扇 Control 对象 (需已持有 _LOCK)。"""
+    for hw in comp.Hardware:
+        if str(hw.HardwareType) != "Motherboard":
+            continue
+        for s in hw.Sensors:
+            if str(s.SensorType) == "Control" and (s.Name or "") == fan_name:
+                return getattr(s, "Control", None)
+        for sub in hw.SubHardware:
+            for s in sub.Sensors:
+                if str(s.SensorType) == "Control" and (s.Name or "") == fan_name:
+                    return getattr(s, "Control", None)
+    return None
+
+
+def mark_seen_fans(names):
+    """把已保存过曲线的风扇名加入 _SEEN_FANS, 即使重启时停转也能保留显示。"""
+    for n in (names or []):
+        if n:
+            _SEEN_FANS.add(str(n))
+
+
+def set_fan_duty(fan_name, pct):
+    """设置主板指定风扇占空比 (0..100%)。成功返回 True。"""
+    try:
+        if fan_name:
+            _SEEN_FANS.add(str(fan_name))
+        val = float(max(0.0, min(100.0, float(pct))))
+        with _LOCK:
+            comp = _ensure()
+            if comp is None:
+                return False
+            ctrl = _find_fan_control(comp, fan_name)
+            if ctrl is None:
+                return False
+            ctrl.SetSoftware(val)
+            return True
+    except Exception:
+        return False
+
+
+def reset_fan_default(fan_name):
+    """恢复主板指定风扇为 BIOS/默认温控模式。成功返回 True。"""
+    try:
+        with _LOCK:
+            comp = _ensure()
+            if comp is None:
+                return False
+            ctrl = _find_fan_control(comp, fan_name)
+            if ctrl is None:
+                return False
+            ctrl.SetDefault()
+            return True
+    except Exception:
+        return False
 
 
 def close():

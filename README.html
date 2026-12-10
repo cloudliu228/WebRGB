@@ -128,6 +128,84 @@
     background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
     padding: 14px 16px; margin: 10px 0; white-space: pre-wrap; color: #374151;
   }
+
+  /* ---- wordmark footer (WordmarkFooter 的原生 HTML/CSS 适配) ---- */
+  .wm-footer {
+    position: relative; overflow: hidden;
+    margin: 32px -24px -64px;             /* 向 .wrap 的内边距外延展，贴到页面底部 */
+    background: var(--card-bg); border-top: 1px solid var(--line);
+    text-align: left; color: var(--text); font-size: 15px; padding: 0; line-height: 1.75;
+  }
+  .wm-inner {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px;
+    max-width: 1200px; margin: 0 auto; padding: 52px 24px 28px;
+  }
+  .wm-brand { grid-column: span 5; min-width: 0; }
+  .wm-wordmark { display: block; font-size: 25px; line-height: 1; letter-spacing: -.02em; font-weight: 380; }
+  .wm-desc { margin-top: 16px; max-width: 300px; font-size: 14px; line-height: 22px; color: var(--muted); }
+  .wm-status { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-size: 13px; color: var(--muted); }
+  .wm-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+  }
+  .wm-nav { grid-column: 7 / span 6; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .wm-col-title {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 11px;
+    letter-spacing: .14em; text-transform: uppercase; color: rgba(91, 100, 114, .8);
+  }
+  .wm-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .wm-list a { font-size: 14px; color: var(--muted); transition: color .18s ease; }
+  .wm-list a:hover { color: var(--text); text-decoration: none; }
+  .wm-bottom {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+    max-width: 1200px; margin: 0 auto; padding: 0 24px 24px;
+    font-size: 13px; color: rgba(91, 100, 114, .8);
+  }
+  .wm-bottom a { color: inherit; }
+  .wm-bottom a:hover { color: var(--text); text-decoration: none; }
+  .wm-mono { font-family: Consolas, "Cascadia Mono", monospace; font-variant-numeric: tabular-nums; }
+  .wm-credit { margin-left: auto; }
+  /* 大字 product name，渐变淡出到背景 */
+  .wm-giant {
+    margin: -.2em 0 0; text-align: center; font-size: clamp(96px, 18vw, 230px);
+    line-height: .9; letter-spacing: -.04em; font-weight: 340;
+    color: transparent; user-select: none; pointer-events: none;
+    background-image: linear-gradient(to bottom, rgba(124, 92, 240, .32), transparent 85%);
+    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--accent) 32%, transparent), transparent 85%);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  /* 手机：列折叠为可点开的 details */
+  .wm-nav-mobile { display: none; margin: 0 -16px; }
+  .wm-details { border-radius: 16px; }
+  .wm-details[open] { background: rgba(31, 41, 55, .03); }
+  .wm-summary {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; padding: 0 16px; cursor: pointer; list-style: none;
+  }
+  .wm-summary::-webkit-details-marker { display: none; }
+  .wm-summary span {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  }
+  .wm-plus { flex: none; width: 16px; height: 16px; color: rgba(91, 100, 114, .8); transition: transform .3s ease; }
+  .wm-details[open] .wm-plus { transform: rotate(45deg); }
+  .wm-mobile-list { list-style: none; margin: 0; padding: 0 16px 12px; }
+  .wm-mobile-list a { display: block; padding: 12px 0; font-size: 15px; color: var(--muted); }
+  .wm-mobile-list a:hover { color: var(--text); text-decoration: none; }
+  @media (min-width: 1024px) { .wm-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 768px) {
+    .wm-inner { grid-template-columns: 1fr; gap: 24px; padding: 40px 24px 24px; }
+    .wm-brand { grid-column: auto; }
+    .wm-nav { display: none; }
+    .wm-nav-mobile { display: grid; gap: 4px; }
+    .wm-giant { font-size: 18vw; }
+    .wm-bottom { gap: 6px 16px; padding-bottom: 20px; }
+    .wm-credit { margin-left: 0; }
+  }
+  @media (pointer: coarse) {
+    .wm-list a, .wm-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wm-plus, .wm-list a { transition: none; } }
 </style>
 </head>
 <body>
@@ -336,9 +414,82 @@ along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</di
     </ul>
   </section>
 
-  <footer>
-    WebRGB · GPL-3.0 · Copyright © 2026 cloudol<br />
-    本程序不含任何制造商官方软件，设备协议经社区逆向工程实现，使用风险自担。
+  <!-- ================= wordmark footer ================= -->
+  <footer class="wm-footer">
+    <div class="wm-inner">
+      <div class="wm-brand">
+        <span class="wm-wordmark">WebRGB</span>
+        <p class="wm-desc">统一 RGB 灯效控制 —— 浏览器即控制台，手机平板随手控。</p>
+        <p class="wm-status"><span class="wm-dot" aria-hidden="true"></span>开源项目 · 持续维护</p>
+      </div>
+
+      <nav aria-label="页脚导航" class="wm-nav">
+        <div>
+          <p class="wm-col-title">指南</p>
+          <ul class="wm-list">
+            <li><a href="#changelog">更新日志</a></li>
+            <li><a href="#features">主要功能</a></li>
+            <li><a href="#hardware">支持硬件</a></li>
+            <li><a href="#install">安装运行</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="wm-col-title">资源</p>
+          <ul class="wm-list">
+            <li><a href="#deps">第三方依赖</a></li>
+            <li><a href="#license">联系作者</a></li>
+            <li><a href="#gpl">开源许可</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="wm-col-title">生态</p>
+          <ul class="wm-list">
+            <li><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a></li>
+            <li><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a></li>
+            <li><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- 手机端：每列折叠，点标题展开（lucide Plus 图标） -->
+      <nav aria-label="页脚导航（移动端）" class="wm-nav-mobile">
+        <details class="wm-details">
+          <summary class="wm-summary"><span>指南</span><svg class="wm-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+          <ul class="wm-mobile-list">
+            <li><a href="#changelog">更新日志</a></li>
+            <li><a href="#features">主要功能</a></li>
+            <li><a href="#hardware">支持硬件</a></li>
+            <li><a href="#install">安装运行</a></li>
+          </ul>
+        </details>
+        <details class="wm-details">
+          <summary class="wm-summary"><span>资源</span><svg class="wm-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+          <ul class="wm-mobile-list">
+            <li><a href="#deps">第三方依赖</a></li>
+            <li><a href="#license">联系作者</a></li>
+            <li><a href="#gpl">开源许可</a></li>
+          </ul>
+        </details>
+        <details class="wm-details">
+          <summary class="wm-summary"><span>生态</span><svg class="wm-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+          <ul class="wm-mobile-list">
+            <li><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a></li>
+            <li><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a></li>
+            <li><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+
+    <div class="wm-bottom">
+      <p class="wm-mono">© 2026 cloudol</p>
+      <a class="wm-mono" href="mailto:cloudol@gmail.com">cloudol@gmail.com</a>
+      <p>本程序不含任何制造商官方软件，设备协议经社区逆向工程实现，使用风险自担。</p>
+      <a class="wm-credit" href="#gpl">GPL-3.0</a>
+    </div>
+
+    <!-- 大字 product name，渐变淡入背景 -->
+    <p class="wm-giant" aria-hidden="true">WebRGB</p>
   </footer>
 
 </div>
