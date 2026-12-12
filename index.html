@@ -679,7 +679,8 @@ input[type=color]::-webkit-color-swatch { border: none; border-radius: 0; }
   box-shadow: 0 14px 32px -14px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .metric .m-top { position: absolute; top: 0; left: 0; right: 0; z-index: 20; padding: 13px 16px 18px; pointer-events: none; }
-.metric .m-label { font-size: 12px; color: var(--muted); font-weight: 600; line-height: 16px; letter-spacing: .3px; text-shadow: 0 0 6px var(--surface-2), 0 0 2px var(--surface-2); }
+.metric .m-label { font-family: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif; font-size: 13.5px; color: var(--muted); font-weight: 400; line-height: 18px; letter-spacing: .4px; font-variant-numeric: tabular-nums; text-shadow: 0 0 6px var(--surface-2), 0 0 2px var(--surface-2); }
+#mbFansBox .m-label { padding-right: 28px; }
 .metric .m-val {
   font-size: 28px; font-weight: 700; font-family: 'GeForce', "Segoe UI", system-ui, sans-serif;
   color: var(--text); line-height: 33px; font-variant-numeric: tabular-nums; margin-top: 1px;
@@ -1707,19 +1708,22 @@ html[data-skin="graphite"][data-theme="light"] .float-panel {
 }
 html[data-skin="graphite"][data-theme="light"] .tabs {
   background:
-    linear-gradient(180deg, rgba(255,255,255,.58) 0%, rgba(244,247,255,.40) 100%);
+    linear-gradient(180deg, rgba(214,221,236,.52) 0%, rgba(238,242,250,.72) 100%);
   border: 1px solid rgba(255,255,255,.78);
   box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.92),
-    inset 0 -1px 0 rgba(72,86,152,.08),
-    0 10px 26px -14px rgba(40,54,120,.22);
+    inset 0 1.5px 3px rgba(32,44,86,.11),
+    inset 0 -1px 0 rgba(255,255,255,.88),
+    0 8px 22px -14px rgba(40,54,120,.18);
 }
 html[data-skin="graphite"][data-theme="light"] .tab-highlight {
-  background-image: linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 100%) !important;
+  background-image:
+    radial-gradient(90% 95% at 50% 60%, rgba(129,140,248,.16) 0%, rgba(255,255,255,.88) 70%, rgba(255,255,255,.98) 100%) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.45),
-    inset 0 0 0 1px rgba(255,255,255,.26),
-    0 6px 16px -4px rgba(32,46,108,.28) !important;
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 6px rgba(99,102,241,.14),
+    0 0 0 1px rgba(129,140,248,.28),
+    0 0 18px 2px rgba(99,102,241,.24),
+    0 4px 12px -2px rgba(48,58,136,.18) !important;
 }
 html[data-skin="graphite"][data-theme="light"] .tabs .tab {
   font-weight: 600;
@@ -1727,12 +1731,12 @@ html[data-skin="graphite"][data-theme="light"] .tabs .tab {
   text-shadow: none !important;
 }
 html[data-skin="graphite"][data-theme="light"] .tabs .tab:not(.sel) {
-  color: #334155;
+  color: #5A657A;
 }
 html[data-skin="graphite"][data-theme="light"] .tabs .tab.sel {
-  color: #fff !important;
+  color: #1E2438 !important;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0,0,0,.25) !important;
+  text-shadow: 0 0 10px rgba(99,102,241,.22), 0 1px 0 rgba(255,255,255,.90) !important;
 }
 html[data-skin="graphite"][data-theme="light"] .mode {
   -webkit-backdrop-filter: blur(16px) saturate(160%);
@@ -2488,6 +2492,9 @@ html[data-skin="graphite"]:root .tabs {
   position: relative;
   overflow: hidden;
 }
+html[data-skin="graphite"]:root .tabs {
+  overflow: visible;
+}
 html[data-skin="material"]:root .tabs {
   background: var(--md-surface-lowest);
   border: 1px solid var(--md-card-border);
@@ -2513,18 +2520,23 @@ html[data-skin="graphite"]:root .tab-highlight {
   height: calc(100% - 8px);
 }
 html[data-skin="graphite"][data-theme="light"] .tab-highlight {
-  background-image: linear-gradient(180deg, rgba(255,255,255,.90) 0%, rgba(248,250,255,.80) 100%);
-  box-shadow: 0 0 0 1px rgba(72,84,152,.18), 0 4px 12px -4px rgba(52,62,138,.22), inset 0 1px 0 #fff;
+  background-image:
+    radial-gradient(90% 95% at 50% 60%, rgba(129,140,248,.16) 0%, rgba(255,255,255,.88) 70%, rgba(255,255,255,.98) 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 -2px 6px rgba(99,102,241,.14),
+    0 0 0 1px rgba(129,140,248,.28),
+    0 0 18px 2px rgba(99,102,241,.24),
+    0 4px 12px -2px rgba(48,58,136,.18);
 }
 html[data-skin="graphite"][data-theme="dark"] .tab-highlight {
-  background-image: linear-gradient(160deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.08) 100%);
+  background-image: none;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.42),
-    inset 0 0 0 1px rgba(255,255,255,.24),
-    0 6px 16px -4px rgba(0,0,0,.55);
+    0 0 0 1px rgba(167,155,255,.28),
+    0 4px 12px -4px rgba(0,0,0,.45);
 }
 html[data-skin="graphite"][data-theme="light"] .tab[data-tab="gpu"] {
-  --tab-c: #A84805;
+  --tab-c: #D4550C;
 }
 html[data-skin="material"]:root .tab,
 html[data-skin="graphite"]:root .tab {
@@ -2554,15 +2566,21 @@ html[data-skin="material"]:root .tab:hover:not(.sel) {
 html[data-skin="graphite"]:root .tab:hover:not(.sel) {
   background: transparent;
 }
-html[data-skin="material"]:root .tabs .tab.sel,
-html[data-skin="graphite"]:root .tabs .tab.sel,
-html[data-skin="graphite"][data-theme="light"] .tabs .tab.sel,
-html[data-skin="graphite"][data-theme="dark"] .tabs .tab.sel {
-  color: #fff !important;
+html[data-skin="material"]:root .tabs .tab.sel {
+  color: var(--md-sys-color-on-primary-container, #21005D) !important;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0,0,0,.35);
+  text-shadow: none;
   background: transparent;
   box-shadow: none;
+}
+html[data-skin="graphite"]:root .tabs .tab.sel {
+  font-weight: 700;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-skin="graphite"][data-theme="dark"] .tabs .tab.sel {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.45);
 }
 html[data-skin="material"]:root .tabs .tab.sel::after,
 html[data-skin="graphite"]:root .tabs .tab.sel::after {
@@ -2831,7 +2849,7 @@ html[data-skin="material"]:root .metric {
   border-radius: var(--r);
   box-shadow: none;
 }
-html[data-skin="material"]:root .metric .m-label { font-size: 12px; font-weight: 500; letter-spacing: .3px; color: var(--md-on-surface-variant); }
+html[data-skin="material"]:root .metric .m-label { font-size: 13.5px; font-weight: 400; letter-spacing: .4px; color: var(--md-on-surface-variant); }
 html[data-skin="material"]:root .oc-card {
   background-color: var(--md-surface-low);
   border: 1px solid var(--md-tile-border);
@@ -3811,7 +3829,9 @@ html[data-skin="te"]:root .metric {
 }
 html[data-skin="te"]:root .metric .m-label {
   color: #8e9a92 !important; text-shadow: none !important;
-  font-size: 10px !important; letter-spacing: 1.2px !important; text-transform: uppercase;
+  font-family: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif !important;
+  font-size: 13.5px !important; font-weight: 400 !important; line-height: 18px !important;
+  letter-spacing: .4px !important; font-variant-numeric: tabular-nums; text-transform: none !important;
 }
 html[data-skin="te"]:root .metric .m-val {
   color: #ff6a2a !important; font-family: Consolas, "SF Mono", monospace !important;
@@ -4984,10 +5004,13 @@ html[data-skin="endfield"]:root .metric {
   border: 1px solid var(--ef-rule);
 }
 html[data-skin="endfield"]:root .metric .m-label {
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-family: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Segoe UI Variable Text", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: .4px;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
   color: var(--ef-ink-2);
 }
 html[data-skin="endfield"]:root .oc-card {
@@ -5758,7 +5781,7 @@ html[data-skin="graphite"][data-theme="dark"] .float-panel::after {
   );
 }
 html[data-skin="graphite"][data-theme="dark"] .tabs {
-  background-color: rgba(10,14,24,.20);
+  background-color: rgba(10,14,24,.24);
   background-image:
     radial-gradient(
       var(--spotlight-size) var(--spotlight-size) at
@@ -5901,6 +5924,34 @@ html[data-skin="graphite"][data-theme="dark"] .fan-gear-btn.active {
 }
 
 .fc-window { width: min(560px, 94vw) !important; max-width: 94vw !important; }
+.fc-title-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.fc-title-note {
+  font-size: 12.5px; font-weight: 600; color: var(--muted);
+  max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.fc-note-edit-btn {
+  width: 24px; height: 24px; padding: 0; border-radius: 7px;
+  border: 1px solid transparent; background: transparent; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.fc-note-edit-btn:hover { color: var(--accent); background: var(--surface-2); border-color: var(--line); }
+.fc-note-edit-btn svg { width: 13px; height: 13px; display: block; pointer-events: none; }
+.fc-note-editor { display: inline-flex; align-items: center; gap: 4px; }
+.fc-note-input {
+  width: 155px; height: 26px; padding: 0 8px; border-radius: 7px;
+  border: 1px solid var(--accent-line); background: var(--surface-2); color: var(--text);
+  font-size: 12.5px; outline: none;
+}
+.fc-note-save-btn {
+  width: 26px; height: 26px; padding: 0; border-radius: 7px;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fan-note-tag {
+  margin-left: 5px; font-weight: 500; opacity: .78;
+}
 .fc-meta-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   font-size: 13px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap;
@@ -6176,7 +6227,17 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
   <div class="settings-overlay" id="fanCurveOverlay" style="display:none">
     <div class="settings-window fc-window" id="fanCurveWindow" role="dialog" aria-modal="true">
       <div class="settings-head">
-        <span class="settings-title" id="fanCurveTitle">风扇转速策略</span>
+        <div class="fc-title-group">
+          <span class="settings-title" id="fanCurveTitle">转速策略</span>
+          <span class="fc-title-note" id="fanCurveTitleNote" style="display:none"></span>
+          <button type="button" class="fc-note-edit-btn" id="fanCurveNoteBtn" title="添加/修改备注说明" aria-label="添加/修改备注说明">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <div class="fc-note-editor" id="fanCurveNoteEditor" style="display:none">
+            <input type="text" class="fc-note-input" id="fanCurveNoteInput" maxlength="32" placeholder="输入备注（如：前部进风）">
+            <button type="button" class="fc-note-save-btn" id="fanCurveNoteSave" title="保存备注" aria-label="保存备注">✓</button>
+          </div>
+        </div>
         <button class="settings-close" id="fanCurveClose" title="关闭" aria-label="关闭">×</button>
       </div>
       <div class="settings-body">
@@ -9134,21 +9195,33 @@ const _morphTabPill = (() => {
     if (skin === "material") {
       ink = parseCssColor(cs.getPropertyValue("--md-on-surface-variant"), [0.29, 0.27, 0.31]);
     } else if (isDark) {
-      ink = parseCssColor(cs.getPropertyValue("--muted"), [0.61, 0.64, 0.71]);
+      ink = parseCssColor("#96A2BA");
     } else {
-      ink = [0.20, 0.255, 0.333];
+      ink = parseCssColor("#5A657A");
     }
-    const pillCols = [
-      parseCssColor(tabEls[0] ? getComputedStyle(tabEls[0]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-mode"), [0.40, 0.31, 0.64]),
-      parseCssColor(tabEls[1] ? getComputedStyle(tabEls[1]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-cpu"),  [0.25, 0.44, 0.75]),
-      parseCssColor(tabEls[2] ? getComputedStyle(tabEls[2]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-gpu"),  [0.54, 0.35, 0.00]),
-    ];
-    const tabCols = (skin === "graphite") ? [[1, 1, 1], [1, 1, 1], [1, 1, 1]] : pillCols;
+    const pillCols = (skin === "graphite")
+      ? (isDark
+          ? [parseCssColor("#6D5EF5"), parseCssColor("#6D5EF5"), parseCssColor("#6D5EF5")]
+          : [parseCssColor("#F7F9FF"), parseCssColor("#F7F9FF"), parseCssColor("#F7F9FF")])
+      : (skin === "material")
+        ? [parseCssColor("#EADDFF"), parseCssColor("#EADDFF"), parseCssColor("#EADDFF")]
+        : [
+            parseCssColor(tabEls[0] ? getComputedStyle(tabEls[0]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-mode"), [0.40, 0.31, 0.64]),
+            parseCssColor(tabEls[1] ? getComputedStyle(tabEls[1]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-cpu"),  [0.25, 0.44, 0.75]),
+            parseCssColor(tabEls[2] ? getComputedStyle(tabEls[2]).getPropertyValue("--tab-c") : cs.getPropertyValue("--zone-gpu"),  [0.54, 0.35, 0.00]),
+          ];
+    const tabCols = (skin === "graphite")
+      ? (isDark
+          ? [parseCssColor("#FFFFFF"), parseCssColor("#FFFFFF"), parseCssColor("#FFFFFF")]
+          : [parseCssColor("#1E2438"), parseCssColor("#1E2438"), parseCssColor("#1E2438")])
+      : (skin === "material")
+        ? [parseCssColor("#21005D"), parseCssColor("#21005D"), parseCssColor("#21005D")]
+        : pillCols;
     palette = {
       ink,
       tabs: tabCols,
       pill: pillCols,
-      hlAlpha: (skin === "graphite") ? (isDark ? 0.56 : 0.78) : 0.13,
+      hlAlpha: (skin === "graphite") ? (isDark ? 0.42 : 0.94) : (skin === "material" ? 1 : 0.13),
     };
   }
 
@@ -10661,7 +10734,7 @@ function renderFans(fans) {
       const el = document.createElement("div");
       el.className = "metric";
       const safe = f.name.replace(/[^A-Za-z0-9]/g, "");
-      el.innerHTML = `<div class="m-top"><div class="m-label">${f.name}</div>` +
+      el.innerHTML = `<div class="m-top"><div class="m-label" data-fan-label="${f.name}">${f.name}</div>` +
         `<div class="m-val" id="fanV_${safe}">--</div></div>` +
         `<button type="button" class="fan-gear-btn" data-fan="${f.name}" title="设置 ${f.name} 转速曲线" aria-label="设置 ${f.name} 转速曲线">` +
           `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">` +
@@ -10685,6 +10758,7 @@ function renderFans(fans) {
     updateSparkMetric("Fan" + safe, vEl, f.rpm, "RPM");
   });
   _syncFanGearStates();
+  _syncFanNoteLabels();
   if (typeof _fanCurveLiveUpdate === "function") _fanCurveLiveUpdate(fans);
 }
 
@@ -10758,6 +10832,21 @@ function _syncFanGearStates() {
   document.querySelectorAll(".fan-gear-btn[data-fan]").forEach(btn => {
     const c = _fcState.curvesMap[btn.dataset.fan];
     btn.classList.toggle("active", !!(c && c.enabled));
+  });
+}
+
+function _syncFanNoteLabels() {
+  document.querySelectorAll("[data-fan-label]").forEach(el => {
+    const fname = el.dataset.fanLabel;
+    const note = (_fcState.curvesMap[fname] && _fcState.curvesMap[fname].note) || "";
+    el.textContent = "";
+    el.appendChild(document.createTextNode(fname));
+    if (note) {
+      const sp = document.createElement("span");
+      sp.className = "fan-note-tag";
+      sp.textContent = "· " + note;
+      el.appendChild(sp);
+    }
   });
 }
 
@@ -10977,8 +11066,16 @@ async function openFanCurveModal(fanName) {
   _fcPlaced = false;
   const ov = document.getElementById("fanCurveOverlay");
   const titleEl = document.getElementById("fanCurveTitle");
+  const titleNoteEl = document.getElementById("fanCurveTitleNote");
+  const noteEditor = document.getElementById("fanCurveNoteEditor");
   const stEl = document.getElementById("fanCurveStatus");
-  if (titleEl) titleEl.textContent = `${fanName} · 转速策略`;
+  if (titleEl) titleEl.textContent = `转速策略 ${fanName}`;
+  if (noteEditor) noteEditor.style.display = "none";
+  const cachedNote = (_fcState.curvesMap[fanName] && _fcState.curvesMap[fanName].note) || "";
+  if (titleNoteEl) {
+    titleNoteEl.textContent = cachedNote ? `· ${cachedNote}` : "";
+    titleNoteEl.style.display = cachedNote ? "inline" : "none";
+  }
   if (stEl) { stEl.className = "fc-status"; stEl.textContent = ""; }
   ov.style.display = "flex";
   try {
@@ -10988,15 +11085,21 @@ async function openFanCurveModal(fanName) {
       _fcState.enabled = !!d.enabled;
       _fcState.points = (d.points && d.points.length >= 2) ? d.points.map(p => [...p]) : _FC_DEFAULT.map(p => [...p]);
       const mode = d.mode || _detectFcMode(_fcState.points);
+      const note = (d.note || "").trim();
       _fcState.liveTemp = d.temp != null ? d.temp : _fcState.liveTemp;
       _fcState.liveRpm = d.rpm != null ? d.rpm : _fcState.liveRpm;
-      _fcState.curvesMap[fanName] = { enabled: _fcState.enabled, mode, points: _fcState.points, max_rpm: d.max_rpm || null };
+      _fcState.curvesMap[fanName] = { enabled: _fcState.enabled, mode, points: _fcState.points, max_rpm: d.max_rpm || null, note };
+      if (titleNoteEl) {
+        titleNoteEl.textContent = note ? `· ${note}` : "";
+        titleNoteEl.style.display = note ? "inline" : "none";
+      }
       if (d.max_rpm) {
         _applyFanMaxRpm(fanName, d.max_rpm);
         if (stEl) stEl.textContent = `已校准最高转速：${d.max_rpm} RPM`;
       }
       _syncFcModeBtns(mode, false);
       _syncFanGearStates();
+      _syncFanNoteLabels();
     }
   } catch (e) {}
   _updateFcLiveLabels();
@@ -11015,6 +11118,11 @@ function closeFanCurveModal() {
 (() => {
   const ov = document.getElementById("fanCurveOverlay");
   const closeBtn = document.getElementById("fanCurveClose");
+  const noteBtn = document.getElementById("fanCurveNoteBtn");
+  const noteEditor = document.getElementById("fanCurveNoteEditor");
+  const noteInput = document.getElementById("fanCurveNoteInput");
+  const noteSave = document.getElementById("fanCurveNoteSave");
+  const titleNoteEl = document.getElementById("fanCurveTitleNote");
   const cv = document.getElementById("fanCurveCanvas");
   const applyBtn = document.getElementById("fanCurveApply");
   const calBtn = document.getElementById("fanCurveCalibrate");
@@ -11024,27 +11132,95 @@ function closeFanCurveModal() {
   if (closeBtn) closeBtn.onclick = closeFanCurveModal;
   ov.addEventListener("click", (e) => { if (e.target === ov) closeFanCurveModal(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && ov.style.display !== "none") closeFanCurveModal();
+    if (e.key === "Escape" && ov.style.display !== "none") {
+      if (noteEditor && noteEditor.style.display !== "none") {
+        noteEditor.style.display = "none";
+      } else {
+        closeFanCurveModal();
+      }
+    }
   });
+
+  const commitFanNote = async () => {
+    if (!noteEditor || !noteInput || !_fcState.fanName) return;
+    const val = noteInput.value.trim();
+    noteEditor.style.display = "none";
+    if (!_fcState.curvesMap[_fcState.fanName]) _fcState.curvesMap[_fcState.fanName] = {};
+    _fcState.curvesMap[_fcState.fanName].note = val;
+    if (titleNoteEl) {
+      titleNoteEl.textContent = val ? `· ${val}` : "";
+      titleNoteEl.style.display = val ? "inline" : "none";
+    }
+    _syncFanNoteLabels();
+    try {
+      const r = await apiFetch("/api/fan_note", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: _fcState.fanName, note: val })
+      });
+      const d = await r.json();
+      if (d && d.ok) {
+        const savedNote = (d.note || "").trim();
+        _fcState.curvesMap[_fcState.fanName].note = savedNote;
+        if (titleNoteEl) {
+          titleNoteEl.textContent = savedNote ? `· ${savedNote}` : "";
+          titleNoteEl.style.display = savedNote ? "inline" : "none";
+        }
+        _syncFanNoteLabels();
+      }
+    } catch (e) {}
+  };
+  if (noteBtn && noteEditor && noteInput) {
+    noteBtn.onclick = () => {
+      const open = noteEditor.style.display !== "none";
+      if (open) {
+        noteEditor.style.display = "none";
+      } else {
+        noteInput.value = (_fcState.curvesMap[_fcState.fanName] && _fcState.curvesMap[_fcState.fanName].note) || "";
+        noteEditor.style.display = "inline-flex";
+        noteInput.focus();
+        noteInput.select();
+      }
+    };
+    noteInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); commitFanNote(); }
+    });
+  }
+  if (noteSave) noteSave.onclick = commitFanNote;
 
   const saveCurve = async (enableFlag) => {
     try {
+      let curNote = (_fcState.curvesMap[_fcState.fanName] && _fcState.curvesMap[_fcState.fanName].note) || "";
+      if (noteEditor && noteInput && noteEditor.style.display !== "none") {
+        curNote = noteInput.value.trim();
+        noteEditor.style.display = "none";
+        if (!_fcState.curvesMap[_fcState.fanName]) _fcState.curvesMap[_fcState.fanName] = {};
+        _fcState.curvesMap[_fcState.fanName].note = curNote;
+        if (titleNoteEl) {
+          titleNoteEl.textContent = curNote ? `· ${curNote}` : "";
+          titleNoteEl.style.display = curNote ? "inline" : "none";
+        }
+        _syncFanNoteLabels();
+      }
       const r = await apiFetch("/api/fan_curve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: _fcState.fanName, enabled: enableFlag, mode: _fcState.mode, points: _fcState.points })
+        body: JSON.stringify({ name: _fcState.fanName, enabled: enableFlag, mode: _fcState.mode, points: _fcState.points, note: curNote })
       });
       const d = await r.json();
       if (d.ok) {
         _fcState.enabled = !!d.enabled;
         _fcState.mode = d.mode || _fcState.mode;
+        const savedNote = d.note !== undefined ? String(d.note || "").trim() : curNote;
         _fcState.curvesMap[_fcState.fanName] = {
           enabled: _fcState.enabled,
           mode: _fcState.mode,
           points: _fcState.points.map(p => [...p]),
-          max_rpm: d.max_rpm || (_fcState.curvesMap[_fcState.fanName] && _fcState.curvesMap[_fcState.fanName].max_rpm) || null
+          max_rpm: d.max_rpm || (_fcState.curvesMap[_fcState.fanName] && _fcState.curvesMap[_fcState.fanName].max_rpm) || null,
+          note: savedNote
         };
         _syncFanGearStates();
+        _syncFanNoteLabels();
         if (stEl) {
           stEl.className = "fc-status ok";
           stEl.textContent = _fcState.enabled ? "已应用风扇转速策略" : "已恢复主板默认温控";
@@ -11220,6 +11396,7 @@ function closeFanCurveModal() {
         if (c && c.max_rpm) _applyFanMaxRpm(fname, c.max_rpm);
       });
       _syncFanGearStates();
+      _syncFanNoteLabels();
     }
   }).catch(() => {});
 })();
