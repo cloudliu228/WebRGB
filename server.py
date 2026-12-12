@@ -3055,6 +3055,12 @@ def get_oc_clocks():
 
 # 主板型号 + BIOS 版本缓存 (5 分钟), 不依赖 LHM/PS fallback 路径
 _MB_BIOS_CACHE = {"data": None, "t": 0}
+# PowerShell 绝对路径: 精简 PATH 的启动方式下 "powershell" 会 WinError 2 静默失败,
+# 导致主板型号/BIOS 丢失。绝对路径不依赖 PATH 补丁是否生效 (更稳)。
+def _ps_exe():
+    root = os.environ.get("SystemRoot", r"C:\Windows")
+    p = os.path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    return p if os.path.isfile(p) else "powershell"
 
 def _get_mb_bios():
     """通过 WMI 获取主板型号和 BIOS 版本, 缓存 5 分钟。"""
@@ -3067,7 +3073,7 @@ def _get_mb_bios():
         import subprocess
         NO_WIN = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
         out = subprocess.run(
-            ["powershell", "-NoProfile", "-Command",
+            [_ps_exe(), "-NoProfile", "-Command",
              "$out=@{}; $mb=(Get-CimInstance Win32_BaseBoard -ErrorAction SilentlyContinue).Product; if($mb){$out['MB_MODEL']=$mb}; $bios=(Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue).SMBIOSBIOSVersion; if($bios){$out['BIOS_VER']=$bios}; $out.GetEnumerator() | ForEach-Object {Write-Output ($_.Key+'='+$_.Value)}"],
             capture_output=True, text=True, timeout=8, creationflags=NO_WIN)
         kv = {}
