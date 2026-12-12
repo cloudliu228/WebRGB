@@ -5727,7 +5727,8 @@ html[data-skin="graphite"]:root .wrap {
 html[data-skin="graphite"][data-theme="dark"] .float-panel,
 html[data-skin="graphite"][data-theme="dark"] .tabs,
 html[data-skin="graphite"][data-theme="dark"] .card,
-html[data-skin="graphite"][data-theme="dark"] .metric {
+html[data-skin="graphite"][data-theme="dark"] .metric,
+html[data-skin="graphite"][data-theme="dark"] .settings-window {
   --base: 220;
   --spread: 180;
   --border-size: 2px;
@@ -5810,6 +5811,19 @@ html[data-skin="graphite"][data-theme="dark"] .flow-preset-popover {
     inset 1.5px 1.5px 0 rgba(255,255,255,.28),
     inset 0 -1px 0 rgba(0,0,0,.40);
 }
+html[data-skin="graphite"][data-theme="dark"] .settings-window {
+  position: relative;
+  background-color: rgba(12,16,28,.34);
+  background-image:
+    radial-gradient(
+      var(--spotlight-size) var(--spotlight-size) at
+      calc(var(--x, -9999) * 1px)
+      calc(var(--y, -9999) * 1px),
+      hsl(var(--hue, 220) 100% 70% / 0.12), transparent 72%
+    ),
+    linear-gradient(150deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.025) 45%, rgba(255,255,255,.06) 100%);
+  background-attachment: fixed, scroll;
+}
 html[data-skin="graphite"][data-theme="dark"] .card {
   background-color: rgba(10,14,24,.14);
   -webkit-backdrop-filter: blur(7px) saturate(165%) contrast(1.03);
@@ -5853,7 +5867,9 @@ html[data-skin="graphite"][data-theme="dark"] .tabs::after,
 html[data-skin="graphite"][data-theme="dark"] .card::before,
 html[data-skin="graphite"][data-theme="dark"] .card::after,
 html[data-skin="graphite"][data-theme="dark"] .metric::before,
-html[data-skin="graphite"][data-theme="dark"] .metric::after {
+html[data-skin="graphite"][data-theme="dark"] .metric::after,
+html[data-skin="graphite"][data-theme="dark"] .settings-window::before,
+html[data-skin="graphite"][data-theme="dark"] .settings-window::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -5877,7 +5893,8 @@ html[data-skin="graphite"][data-theme="dark"] .metric::after {
 }
 html[data-skin="graphite"][data-theme="dark"] .tabs::before,
 html[data-skin="graphite"][data-theme="dark"] .card::before,
-html[data-skin="graphite"][data-theme="dark"] .metric::before {
+html[data-skin="graphite"][data-theme="dark"] .metric::before,
+html[data-skin="graphite"][data-theme="dark"] .settings-window::before {
   background-image: radial-gradient(
     calc(var(--spotlight-size) * 0.85) calc(var(--spotlight-size) * 0.85) at
     calc(var(--x, -9999) * 1px)
@@ -5888,7 +5905,8 @@ html[data-skin="graphite"][data-theme="dark"] .metric::before {
 }
 html[data-skin="graphite"][data-theme="dark"] .tabs::after,
 html[data-skin="graphite"][data-theme="dark"] .card::after,
-html[data-skin="graphite"][data-theme="dark"] .metric::after {
+html[data-skin="graphite"][data-theme="dark"] .metric::after,
+html[data-skin="graphite"][data-theme="dark"] .settings-window::after {
   background-image: radial-gradient(
     calc(var(--spotlight-size) * 0.5) calc(var(--spotlight-size) * 0.5) at
     calc(var(--x, -9999) * 1px)
@@ -5897,10 +5915,78 @@ html[data-skin="graphite"][data-theme="dark"] .metric::after {
   );
 }
 @media (hover: none), (prefers-reduced-motion: reduce) {
+  html[data-skin="graphite"][data-theme="dark"] .float-panel::before,
   html[data-skin="graphite"][data-theme="dark"] .float-panel::after,
+  html[data-skin="graphite"][data-theme="dark"] .tabs::before,
   html[data-skin="graphite"][data-theme="dark"] .tabs::after,
+  html[data-skin="graphite"][data-theme="dark"] .card::before,
   html[data-skin="graphite"][data-theme="dark"] .card::after,
-  html[data-skin="graphite"][data-theme="dark"] .metric::after { display: none; }
+  html[data-skin="graphite"][data-theme="dark"] .metric::before,
+  html[data-skin="graphite"][data-theme="dark"] .metric::after,
+  html[data-skin="graphite"][data-theme="dark"] .settings-window::before,
+  html[data-skin="graphite"][data-theme="dark"] .settings-window::after { display: none; }
+}
+/* 移动端第 1/2 主题防滚动与弹窗打开闪烁: 覆盖后置 fixed 背景与弹窗嵌套 backdrop-filter */
+@media (hover: none), (max-width: 640px) {
+  html[data-skin="graphite"][data-theme="dark"] .float-panel,
+  html[data-skin="graphite"][data-theme="dark"] .tabs,
+  html[data-skin="graphite"][data-theme="dark"] .card,
+  html[data-skin="graphite"][data-theme="dark"] .metric,
+  html[data-skin="graphite"][data-theme="dark"] .settings-window,
+  html[data-skin="graphite"][data-theme="dark"] .fc-window,
+  html[data-skin="graphite"][data-theme="dark"] .float-panel::before,
+  html[data-skin="graphite"][data-theme="dark"] .float-panel::after,
+  html[data-skin="graphite"][data-theme="dark"] .tabs::before,
+  html[data-skin="graphite"][data-theme="dark"] .tabs::after,
+  html[data-skin="graphite"][data-theme="dark"] .card::before,
+  html[data-skin="graphite"][data-theme="dark"] .card::after,
+  html[data-skin="graphite"][data-theme="dark"] .metric::before,
+  html[data-skin="graphite"][data-theme="dark"] .metric::after,
+  html[data-skin="graphite"][data-theme="dark"] .settings-window::before,
+  html[data-skin="graphite"][data-theme="dark"] .settings-window::after {
+    background-attachment: scroll !important;
+  }
+  html[data-skin="graphite"][data-theme="light"] .vt-rim {
+    display: none !important;
+  }
+  html[data-skin="graphite"][data-theme="light"] .card {
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    border-color: rgba(255,255,255,.78);
+  }
+  html[data-skin="graphite"][data-theme="light"] .tabs,
+  html[data-skin="graphite"][data-theme="light"] .float-panel {
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+  }
+  html[data-skin="graphite"] .settings-window,
+  html[data-skin="graphite"] .cp-panel,
+  html[data-skin="graphite"] .flow-preset-popover {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-skin="graphite"][data-theme="light"] #fanCurveOverlay.settings-overlay {
+    background: rgba(9, 10, 33, .26);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+  html[data-skin="graphite"][data-theme="dark"] #fanCurveOverlay.settings-overlay {
+    background: rgba(6, 9, 18, .58);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+  html[data-skin="graphite"][data-theme="light"] .settings-window,
+  html[data-skin="graphite"][data-theme="light"] .cp-panel,
+  html[data-skin="graphite"][data-theme="light"] .flow-preset-popover {
+    background: linear-gradient(145deg, rgba(255,255,255,.92) 0%, rgba(246,249,255,.84) 100%);
+  }
+  html[data-skin="graphite"][data-theme="dark"] .settings-window,
+  html[data-skin="graphite"][data-theme="dark"] .cp-panel,
+  html[data-skin="graphite"][data-theme="dark"] .flow-preset-popover {
+    background:
+      linear-gradient(150deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,.06) 100%),
+      rgba(16, 20, 34, .92);
+  }
 }
 
 /* ---------- 主板风扇曲线设置按钮与弹窗 ---------- */
@@ -6097,14 +6183,22 @@ html[data-skin="endfield"] .fc-presets button {
   color: rgba(235,240,255,.86);
   text-shadow: 0 1px 3px rgba(0,0,0,.55);
 }
-html[data-skin="graphite"][data-theme="dark"] #fanCurveModal.settings-overlay {
+html[data-skin="graphite"][data-theme="dark"] #fanCurveOverlay.settings-overlay {
   background: rgba(6,9,18,.72);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 html[data-skin="graphite"][data-theme="dark"] .fc-window {
   background: rgba(18,22,38,.92) !important;
-  background-image: linear-gradient(145deg, rgba(36,42,72,.90), rgba(16,20,34,.95)) !important;
+  background-image:
+    radial-gradient(
+      var(--spotlight-size) var(--spotlight-size) at
+      calc(var(--x, -9999) * 1px)
+      calc(var(--y, -9999) * 1px),
+      hsl(var(--hue, 220) 100% 70% / 0.13), transparent 72%
+    ),
+    linear-gradient(145deg, rgba(36,42,72,.90), rgba(16,20,34,.95)) !important;
+  background-attachment: fixed, scroll;
   border-color: rgba(255,255,255,.32) !important;
   box-shadow: 0 28px 64px -16px rgba(0,0,0,.88), inset 0 1px 0 rgba(255,255,255,.26) !important;
 }
@@ -8393,6 +8487,10 @@ if (_floatPanelEl && _wrapEl && _floatPanelEl.parentElement === _wrapEl) {
 if (settingsOverlay && _wrapEl && settingsOverlay.parentElement === _wrapEl) {
   document.body.appendChild(settingsOverlay);
 }
+const _fanCurveOverlayEl = document.getElementById("fanCurveOverlay");
+if (_fanCurveOverlayEl && _wrapEl && _fanCurveOverlayEl.parentElement === _wrapEl) {
+  document.body.appendChild(_fanCurveOverlayEl);
+}
 
 // Blur-Scale Modal Dialog 物理弹簧动效 (仅作用于第 1/2 套石墨主题, 对应 blur-scale-modal-dialog.tsx)
 const _blurScaleModal = (() => {
@@ -8435,6 +8533,8 @@ const _blurScaleModal = (() => {
   const isGraphite = () =>
     document.documentElement.dataset.skin === "graphite" &&
     !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const isMobileNoBlur = () =>
+    !!(window.matchMedia && window.matchMedia("(hover: none), (max-width: 640px)").matches);
 
   function setSpring(c, target, spring) {
     c.target = target;
@@ -8466,6 +8566,7 @@ const _blurScaleModal = (() => {
     settingsOverlay.style.background = "";
     settingsOverlay.style.backdropFilter = "";
     settingsOverlay.style.webkitBackdropFilter = "";
+    settingsOverlay.style.opacity = "";
     settingsOverlay.style.pointerEvents = "";
     settingsWindow.style.transform = "";
     settingsWindow.style.opacity = "";
@@ -8476,16 +8577,28 @@ const _blurScaleModal = (() => {
     const effDepth = ch.depth.val * (1 - 0.55 * dragProgress);
     const d01 = clamp01(effDepth);
 
-    const blurPx = (18 * d01).toFixed(2);
-    const satPct = (100 + 40 * d01).toFixed(0);
-    settingsOverlay.style.backdropFilter = `blur(${blurPx}px) saturate(${satPct}%)`;
-    settingsOverlay.style.webkitBackdropFilter = `blur(${blurPx}px) saturate(${satPct}%)`;
-    settingsOverlay.style.background = `rgba(9, 10, 33, ${(0.24 * d01).toFixed(4)})`;
+    if (isMobileNoBlur()) {
+      settingsOverlay.style.backdropFilter = "blur(14px) saturate(140%)";
+      settingsOverlay.style.webkitBackdropFilter = "blur(14px) saturate(140%)";
+      settingsOverlay.style.background = "rgba(9, 10, 33, 0.26)";
+      settingsOverlay.style.opacity = d01.toFixed(4);
+    } else {
+      settingsOverlay.style.opacity = "";
+      const blurPx = (18 * d01).toFixed(2);
+      const satPct = (100 + 40 * d01).toFixed(0);
+      settingsOverlay.style.backdropFilter = `blur(${blurPx}px) saturate(${satPct}%)`;
+      settingsOverlay.style.webkitBackdropFilter = `blur(${blurPx}px) saturate(${satPct}%)`;
+      settingsOverlay.style.background = `rgba(9, 10, 33, ${(0.24 * d01).toFixed(4)})`;
+    }
 
     const baseScale = 0.92 + 0.08 * ch.presented.val;
     const dragScale = 1 - 0.06 * dragProgress;
     const s = (baseScale * dragScale).toFixed(5);
-    settingsWindow.style.transform = `translate3d(${ch.dragX.val.toFixed(2)}px, ${ch.dragY.val.toFixed(2)}px, 0) scale(${s})`;
+    const settledOpen = isOpen && !dragging && !ch.presented.active && !ch.dragX.active && !ch.dragY.active &&
+      Math.abs(ch.presented.val - 1) < 0.001 && ch.dragX.val === 0 && ch.dragY.val === 0;
+    settingsWindow.style.transform = settledOpen
+      ? ""
+      : `translate3d(${ch.dragX.val.toFixed(2)}px, ${ch.dragY.val.toFixed(2)}px, 0) scale(${s})`;
     settingsWindow.style.opacity = clamp01(ch.presented.val).toFixed(4);
   }
 
@@ -8508,6 +8621,8 @@ const _blurScaleModal = (() => {
       if (!isOpen) {
         settingsOverlay.style.display = "none";
         clearInlineStyles();
+      } else if (!dragging && ch.dragX.val === 0 && ch.dragY.val === 0) {
+        settingsWindow.style.transform = "";
       }
     }
   }
