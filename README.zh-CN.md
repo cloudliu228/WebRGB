@@ -21,7 +21,7 @@
 - **Fluent 2** —— 受 Windows 11 / Mica 启发的简洁中性表面
 - **Endfield** —— 工业纸张与油墨风格的控制台，采用 `#FFFA00` 信号黄与 45° 切角控件
 
-  <img width="1938" height="1996" alt="image" src="https://github.com/user-attachments/assets/fc49177b-a8ee-4aa9-9950-143e3fff542b" />
+<img width="2345" height="2158" alt="QQ_1797168640358" src="https://github.com/user-attachments/assets/d40dccc7-6805-4ed9-9796-f66198c13644" />
 
 ### 2. 灯效控制与效果
 - **模式**：`关闭`、`静态`、`呼吸`（平滑连续亮度渐变）、`闪烁`、`频谱循环`、`彩虹`、`流光`（双色渐变 + 预设 + 速度滑块）、`音乐同步`、`屏幕同步`。
@@ -38,7 +38,7 @@
 - **米家追光氛围灯带同步（`mijia_strip.rs`）**：自动识别 CH340 USB 串口（`230400 8N1`）并查询物理长度（`get_length`），支持 10 段 **ARGB 可寻址**流光与音乐同步（可在设置中开关，默认开启）。
 - **DRAM SPD 识别**：通过 WMI 读取内存厂商/型号信息，用于设备状态显示。
 
-<img width="1792" height="1828" alt="image" src="https://github.com/user-attachments/assets/25b059fd-d220-4c2d-bb93-f0fb56d05494" />
+<img width="2266" height="2158" alt="QQ_1797168701145" src="https://github.com/user-attachments/assets/e1257bf0-3bc9-4b74-91c1-c9006e37f9a2" />
 
 ### 4. 硬件监控与 GPU 调校
 - 实时迷你曲线图：**CPU**（频率、占用率、封装温度、封装功耗）、**内存**（逐槽 DIMM 温度与占用）、**主板风扇**、**GPU**（核心频率、显存频率、占用率、温度、风扇转速、TGP）。
