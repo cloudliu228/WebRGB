@@ -21,7 +21,7 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **Fluent 2** — Windows 11 / Mica-inspired clean neutral surfaces
 - **Endfield** — Industrial paper-and-ink console with `#FFFA00` signal yellow & 45° chamfered controls
 
-  <img width="1938" height="1996" alt="image" src="https://github.com/user-attachments/assets/fc49177b-a8ee-4aa9-9950-143e3fff542b" />
+<img width="2345" height="2158" alt="QQ_1797168640358" src="https://github.com/user-attachments/assets/d40dccc7-6805-4ed9-9796-f66198c13644" />
 
 ### 2. Lighting Control & Effects
 - **Modes**: `Off`, `Static`, `Breathing` (smooth continuous brightness curve), `Flashing`, `Spectrum Cycle`, `Rainbow`, `Light Flow` (dual-color gradient + presets + speed slider), `Music Sync`, and `Screen Sync`.
@@ -38,7 +38,7 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **Mijia Ambient Light Strip (`mijia_strip.rs`)**: Auto-detects CH340 USB serial (`230400 8N1`), queries physical strip length (`get_length`), and drives 10-segment **ARGB addressable** effects (toggleable in Settings, enabled by default).
 - **DRAM SPD Identification**: Reads memory manufacturer/part info via WMI for device status display.
 
-<img width="1792" height="1828" alt="image" src="https://github.com/user-attachments/assets/25b059fd-d220-4c2d-bb93-f0fb56d05494" />
+<img width="2266" height="2158" alt="QQ_1797168701145" src="https://github.com/user-attachments/assets/e1257bf0-3bc9-4b74-91c1-c9006e37f9a2" />
 
 ### 4. Hardware Monitoring & GPU Tuning
 - Real-time sparkline charts for **CPU** (clock, utilization, package temp, package power), **Memory** (per-DIMM temperature & usage), **Motherboard Fans**, and **GPU** (core clock, memory clock, utilization, temp, fan RPM, TGP).
