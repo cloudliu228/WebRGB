@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WebRGB · 统一 RGB 灯效控制</title>
+<style>
+  :root {
+    --page-bg: #f4f5f8;
+    --card-bg: #ffffff;
+    --text: #1f2937;
+    --muted: #5b6472;
+    --accent: #7c5cf0;
+    --accent-soft: rgba(124, 92, 240, .08);
+    --line: rgba(31, 41, 55, .10);
+    --code-bg: #f0f1f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--page-bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+
+  /* ---- header ---- */
+  header { text-align: center; padding: 24px 0 36px; }
+  .logo {
+    display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  }
+  .logo-dot { width: 14px; height: 14px; border-radius: 50%;
+    background: conic-gradient(#ff5f57, #febc2e, #28c840, #28c840, #2f7cf6, #a45cf0, #ff5f57);
+    box-shadow: 0 0 14px rgba(124, 92, 240, .55); }
+  h1 { font-size: 34px; font-weight: 800; letter-spacing: .5px; }
+  h1 .lite { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 15.5px; }
+  .badges { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(124,92,240,.18);
+  }
+  .badge.gray { background: #eef0f4; color: var(--muted); border-color: var(--line); }
+
+  /* ---- sections ---- */
+  section {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px;
+    padding: 26px 28px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(31,41,55,.04);
+  }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px; font-size: 14px; font-weight: 700;
+    background: var(--accent); color: #fff; flex: none;
+  }
+  h3 { font-size: 15.5px; font-weight: 700; margin: 16px 0 8px; }
+  p { margin-bottom: 8px; }
+  ul, ol { padding-left: 22px; margin-bottom: 8px; }
+  li { margin-bottom: 4px; }
+  li::marker { color: var(--accent); }
+  b, strong { font-weight: 700; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px;
+    background: var(--code-bg); border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---- tables ---- */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 700; background: #fafafc; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td .sub { color: var(--muted); font-size: 12.5px; }
+
+  /* ---- feature grid ---- */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+  .feat {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px;
+    background: #fbfbfd;
+  }
+  .feat .t { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .feat .ico { font-size: 17px; flex: none; }
+  .feat .d { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  /* ---- callout / steps ---- */
+  .callout {
+    border-left: 3px solid var(--accent); background: var(--accent-soft);
+    padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 13.5px; margin: 10px 0;
+  }
+  .callout.warn { border-color: #d97706; background: rgba(217,119,6,.07); }
+  .steps { counter-reset: step; }
+  .step {
+    display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line);
+  }
+  .step:last-child { border-bottom: none; }
+  .step .n {
+    counter-increment: step; flex: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step .n::before { content: counter(step); }
+
+  /* ---- changelog ---- */
+  .log-entry { border-left: 2px solid var(--line); padding-left: 18px; margin: 4px 0 6px; }
+  .log-date {
+    display: inline-block; font-weight: 700; font-size: 13px; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(124,92,240,.18);
+    padding: 2px 12px; border-radius: 999px; margin-bottom: 8px; letter-spacing: .5px;
+  }
+  .log-entry ul { margin-bottom: 0; }
+
+  /* ---- footer ---- */
+  footer {
+    text-align: center; color: var(--muted); font-size: 13px;
+    padding: 18px 0 6px; line-height: 2;
+  }
+  .license-block {
+    font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.7;
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin: 10px 0; white-space: pre-wrap; color: #374151;
+  }
+
+  /* ---- wordmark footer (WordmarkFooter 的原生 HTML/CSS 适配) ---- */
+  .wm-footer {
+    position: relative; overflow: hidden;
+    margin: 32px -24px -64px;             /* 向 .wrap 的内边距外延展，贴到页面底部 */
+    background: var(--card-bg); border-top: 1px solid var(--line);
+    text-align: left; color: var(--text); font-size: 15px; padding: 0; line-height: 1.75;
+  }
+  .wm-inner {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px;
+    max-width: 1200px; margin: 0 auto; padding: 52px 24px 28px;
+  }
+  .wm-brand { grid-column: span 5; min-width: 0; }
+  .wm-wordmark { display: block; font-size: 25px; line-height: 1; letter-spacing: -.02em; font-weight: 380; }
+  .wm-desc { margin-top: 16px; max-width: 300px; font-size: 14px; line-height: 22px; color: var(--muted); }
+  .wm-status { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-size: 13px; color: var(--muted); }
+  .wm-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+  }
+  .wm-nav { grid-column: 7 / span 6; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .wm-col-title {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 11px;
+    letter-spacing: .14em; text-transform: uppercase; color: rgba(91, 100, 114, .8);
+  }
+  .wm-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .wm-list a { font-size: 14px; color: var(--muted); transition: color .18s ease; }
+  .wm-list a:hover { color: var(--text); text-decoration: none; }
+  .wm-bottom {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+    max-width: 1200px; margin: 0 auto; padding: 0 24px 24px;
+    font-size: 13px; color: rgba(91, 100, 114, .8);
+  }
+  .wm-bottom a { color: inherit; }
+  .wm-bottom a:hover { color: var(--text); text-decoration: none; }
+  .wm-mono { font-family: Consolas, "Cascadia Mono", monospace; font-variant-numeric: tabular-nums; }
+  .wm-credit { margin-left: auto; }
+  /* 大字 product name，渐变淡出到背景 */
+  .wm-giant {
+    margin: -.2em 0 0; text-align: center; font-size: clamp(96px, 18vw, 230px);
+    line-height: .9; letter-spacing: -.04em; font-weight: 340;
+    color: transparent; user-select: none; pointer-events: none;
+    background-image: linear-gradient(to bottom, rgba(124, 92, 240, .32), transparent 85%);
+    background-image: linear-gradient(to bottom, color-mix(in oklab, var(--accent) 32%, transparent), transparent 85%);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  /* 手机：列折叠为可点开的 details */
+  .wm-nav-mobile { display: none; margin: 0 -16px; }
+  .wm-details { border-radius: 16px; }
+  .wm-details[open] { background: rgba(31, 41, 55, .03); }
+  .wm-summary {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; padding: 0 16px; cursor: pointer; list-style: none;
+  }
+  .wm-summary::-webkit-details-marker { display: none; }
+  .wm-summary span {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+  }
+  .wm-plus { flex: none; width: 16px; height: 16px; color: rgba(91, 100, 114, .8); transition: transform .3s ease; }
+  .wm-details[open] .wm-plus { transform: rotate(45deg); }
+  .wm-mobile-list { list-style: none; margin: 0; padding: 0 16px 12px; }
+  .wm-mobile-list a { display: block; padding: 12px 0; font-size: 15px; color: var(--muted); }
+  .wm-mobile-list a:hover { color: var(--text); text-decoration: none; }
+  @media (min-width: 1024px) { .wm-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 768px) {
+    .wm-inner { grid-template-columns: 1fr; gap: 24px; padding: 40px 24px 24px; }
+    .wm-brand { grid-column: auto; }
+    .wm-nav { display: none; }
+    .wm-nav-mobile { display: grid; gap: 4px; }
+    .wm-giant { font-size: 18vw; }
+    .wm-bottom { gap: 6px 16px; padding-bottom: 20px; }
+    .wm-credit { margin-left: 0; }
+  }
+  @media (pointer: coarse) {
+    .wm-list a, .wm-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wm-plus, .wm-list a { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="logo-dot"></span></div>
+    <h1>Web<span class="lite">RGB</span></h1>
+    <p class="tagline">统一 RGB 灯效控制 —— 浏览器即控制台，手机平板随手控</p>
+    <div class="badges">
+      <span class="badge">Windows 10 / 11</span>
+      <span class="badge">Rust Native</span>
+      <span class="badge">OpenRGB 1.0</span>
+      <span class="badge gray">GPL-3.0</span>
+    </div>
+  </header>
+
+  <!-- ================= 更新日志 ================= -->
+  <section id="changelog">
+    <h2><span class="no">1</span>更新日志</h2>
+    <div class="log-entry">
+      <div class="log-date">2026.12.13</div>
+      <ul>
+        <li>后端全面移植为原生 <b>Rust</b>（<code>WebRGB.exe</code>）+ .NET 传感器伴侣进程（<code>lhm_helper.exe</code>），无需 Python 运行时，普通用户权限即可启动</li>
+        <li>新增 <b>SteelSeries PrismSync</b>（GameDAC 耳机等 GameSense API）与 <b>米家追光氛围灯带</b>（CH340 串口 10 段 ARGB 可寻址）自动识别同步，并在设置菜单提供开关（默认开启）</li>
+        <li>新增各设备/分区实际灯珠数等比例重采样（<code>resample_strip</code>），音乐同步与流光模式按主板各区、内存、显卡 38 颗与米家灯带长度精确缩放</li>
+        <li>支持首次启动网页模糊弹窗自动下载最新 <code>OpenRGB</code> 与 <code>LibreHardwareMonitor</code>（精确百分比与实时速度显示，完成后自动重连）；重复启动自动替换旧进程，顶部关闭同步结束 <code>OpenRGB.exe</code></li>
+        <li>新增罗技无线鼠标 HID++ 2.0（<code>0x8071</code>）独立线程直控灯效，优化呼吸模式无极渐变、音乐同步键盘前景翻色与模式切换稳健性</li>
+        <li>设置菜单新增「启动时打开 WebRGB 管理页面」，支持独立运行时目录部署（<code>download_deps.bat</code>）</li>
+        <li>优化多主题视觉细节（暗色毛玻璃质感、鼠标指针光效覆盖设置/风扇弹窗、移动端防闪烁与背景模糊修复）</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.30</div>
+      <ul>
+        <li>增加终末地主题</li>
+        <li>完善主题选择逻辑</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.25</div>
+      <ul>
+        <li>增加对 iGame RTX 50 系显卡的支持</li>
+        <li>增加部分无线鼠标剩余电量的显示</li>
+        <li>完善音乐同步模式的响应逻辑</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.6</div>
+      <ul>
+        <li>增加对鼠标类别设备的支持（测试 Logitech G PRO 2 LIGHTSPEED）</li>
+        <li>完善音乐同步模式的响应逻辑</li>
+        <li>增加一套 Material Design 风格的测试主题</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.10.25</div>
+      <ul>
+        <li>使用 Claude 重构外观细节</li>
+        <li>静态 / 呼吸 / 流光 / 音乐同步模式色彩设定独立设置（各模式颜色互不覆盖，config.ini 分桶持久化）</li>
+        <li>增加内存温度曲线图（CPU&amp;主板标签页新增内存模块：品牌 / 型号 + 容量×数量标题，DIMM 逐槽实时温度曲线，0–85°C）</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 主要功能 ================= -->
+  <section id="features">
+    <h2><span class="no">2</span>主要功能</h2>
+    <div class="grid">
+      <div class="feat"><div class="t"><span class="ico">🎨</span>多模式灯效</div>
+        <div class="d">关闭 / 静态 / 呼吸（平滑连续渐变）/ 闪烁 / 频谱循环 / 彩虹 / 流光，并按主板各分区、内存、显卡与灯带的实际灯珠数等比例重采样缩放。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🎵</span>音乐同步</div>
+        <div class="d">基于原生 WASAPI 回环捕获的<strong>设备无关</strong>音频电平（自动回退核心音频会话计量），支持指定输出设备子串匹配、键盘/鼠标前景翻色阈值与电平条实时显示。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🖥️</span>屏幕同步</div>
+        <div class="d">基于 DXGI 桌面复制（GDI 回退）实时取色映射到灯效，游戏 / 视频氛围灯。</div></div>
+      <div class="feat"><div class="t"><span class="ico">⌨️</span>键鼠 HID 直连</div>
+        <div class="d">VIA 键盘经 32 字节 HID 直连控制，罗技无线鼠标经 HID++ 2.0 独立线程直控与读电量，不依赖 OpenRGB 即可低延迟响应。</div></div>
+      <div class="feat"><div class="t"><span class="ico">⚡</span>GPU 监控与调校</div>
+        <div class="d">NVIDIA 显卡功耗墙（TGP）/ 风扇调校，结合 <code>lhm_helper.exe</code> 采集 CPU、内存 DIMM 温度与主板风扇曲线。</div></div>
+      <div class="feat"><div class="t"><span class="ico">📱</span>扫码访问</div>
+        <div class="d">设置菜单一键生成局域网地址二维码，手机 / 平板扫码即开控制面板（8181 端口）。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🌗</span>六套主题风格</div>
+        <div class="d">Graphite Light / Dark、Material 3、TE Hardware、Fluent 2、Endfield 六套主题与独立背景图持久化到 <code>config.ini</code>，重启自动恢复灯光。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🚀</span>免提权与自动初始化</div>
+        <div class="d">原生 <code>WebRGB.exe</code> 无需管理员权限；缺依赖时网页弹窗实时显示进度与速度自动下载并重连，重复启动自动替换旧进程，关闭时同步清理 <code>OpenRGB.exe</code>。</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 支持硬件和系统 ================= -->
+  <section id="hardware">
+    <h2><span class="no">3</span>支持硬件和系统</h2>
+    <table>
+      <tr><th style="width:120px">类别</th><th>支持范围</th></tr>
+      <tr><td><b>操作系统</b></td><td>Windows 10 / 11（x64），<code>WebRGB.exe</code> <strong>无需管理员权限</strong>即可启动</td></tr>
+      <tr><td><b>运行环境</b></td><td>原生 Rust 单文件二进制（<code>WebRGB.exe</code>）+ .NET Framework 4.8（系统内置，供 <code>lhm_helper.exe</code> 采集传感器）</td></tr>
+      <tr><td><b>RGB 内存</b></td><td>ENE SMBus 协议 RGB 内存（金士顿 FURY、芝奇 Trident Z、威刚 XPG、宏碁掠夺者等常见条子均属此协议族）<div class="sub">经 OpenRGB + PawnIO 通道访问；已在 Golden Empire D5-7600 上验证</div></td></tr>
+      <tr><td><b>主板</b></td><td>ASUS Aura 系列（USB HID / SMBus ENE 通道）<div class="sub">已在 ROG MAXIMUS Z690 HERO 上验证；其他 OpenRGB 支持的主板理论上可用</div></td></tr>
+      <tr><td><b>键盘</b></td><td>VIA 固件键盘（QMK/VIA）<div class="sub">已在 EVO80 上验证，直连 HID、不依赖 OpenRGB</div></td></tr>
+      <tr><td><b>鼠标</b></td><td>Logitech HID++ 2.0（<code>0x8071</code>）无线鼠标直控与电量读取，或经 OpenRGB 控制<div class="sub">已在 PRO 2 LIGHTSPEED 上验证，独立发送线程防阻塞</div></td></tr>
+      <tr><td><b>显卡</b></td><td>NVIDIA GPU（NVML 功耗墙 / 风扇控制）+ 七彩虹 iGame NVAPI I2C V2 直控<div class="sub">已在 iGame GeForce RTX 5090 D v2 上验证</div></td></tr>
+      <tr><td><b>耳机</b></td><td>SteelSeries Arctis Pro + GameDAC（经本机 SteelSeries GG GameSense API 同步）<div class="sub">可在设置菜单开启/关闭「Steelseries PrismSync同步」（默认开启）</div></td></tr>
+      <tr><td><b>灯带</b></td><td>米家追光氛围灯带（<code>philips.light.strip3</code>，CH340 串口 <code>230400</code> 10 段 ARGB 可寻址）<div class="sub">自动读取灯带物理长度并在设置菜单提供「米家追光氛围灯带同步」开关（默认开启）</div></td></tr>
+      <tr><td><b>音频</b></td><td>任意输出设备 —— 音乐同步走系统级回环捕获，对声卡型号无要求（板载 Realtek、USB 声卡、蓝牙耳机均可）</td></tr>
+    </table>
+    <div class="callout warn">⚠️ 内存 / 主板灯控依赖 PawnIO 内核驱动访问 SMBus，部分杀毒软件可能拦截驱动加载，需放行。</div>
+  </section>
+
+  <!-- ================= 第三方软件和库 ================= -->
+  <section id="deps">
+    <h2><span class="no">4</span>需要使用的第三方软件和库</h2>
+    <h3>系统组件</h3>
+    <table>
+      <tr><th>软件</th><th>用途</th><th>协议</th></tr>
+      <tr><td><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a>（1.0+）</td><td>RGB 设备统一控制服务（SDK Server，端口 6742）</td><td>GPL-2.0</td></tr>
+      <tr><td><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a>（2.2+）</td><td>内核驱动，为 OpenRGB 提供 SMBus / 硬件 IO 访问（OpenRGB 1.0 起必需，否则认不到内存灯）</td><td>GPL-2.0+</td></tr>
+    </table>
+    <h3>Rust 核心依赖（编译期静态链接）</h3>
+    <table>
+      <tr><th>Crate</th><th>用途</th></tr>
+      <tr><td><code>tokio</code> + <code>axum</code> + <code>tower-http</code></td><td>异步运行时与端口 <code>8181</code> Web/API 服务</td></tr>
+      <tr><td><code>windows</code>（v0.58）</td><td>WASAPI 音频捕获、DXGI/GDI 屏幕取色、Job Object 进程托管、COM/WMI 调用</td></tr>
+      <tr><td><code>hidapi</code></td><td>VIA 键盘 32 字节 HID 与罗技鼠标 HID++ 2.0 直连通信</td></tr>
+      <tr><td><code>nvml-wrapper</code> + <code>libloading</code></td><td>NVIDIA 显卡监控/调校与 NVAPI I2C V2 动态加载</td></tr>
+      <tr><td><code>serde</code> + <code>serde_json</code> + <code>qrcode</code> + <code>image</code></td><td>API 序列化、配置与局域网扫码访问二维码生成</td></tr>
+    </table>
+    <p class="sub" style="color:var(--muted);font-size:13px">前端控制台仍为纯原生 HTML/CSS/JS 单文件（<code>index.html</code>），无任何第三方前端构建依赖。</p>
+  </section>
+
+  <!-- ================= 安装和运行 ================= -->
+  <section id="install">
+    <h2><span class="no">5</span>运行与编译方法</h2>
+
+    <h3>直接运行（推荐，无需 Python 环境）</h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div>确保程序目录下包含 <code>WebRGB.exe</code>、<code>index.html</code>、<code>lhm_helper.exe</code>（及 <code>lhm_helper.exe.config</code>）；若缺少 <code>OpenRGB Windows 64-bit/</code> 或 <code>LibreHardwareMonitor/</code>，首次启动会自动在网页弹窗中下载最新版并重连（也可手动运行 <code>download_deps.bat</code>）</div></div>
+      <div class="step"><span class="n"></span><div>首次在局域网手机访问前，如需放行防火墙可执行一次：<div class="license-block">netsh advfirewall firewall add rule name="WebRGB" dir=in action=allow protocol=TCP localport=8181</div></div></div>
+      <div class="step"><span class="n"></span><div>双击运行 <code>WebRGB.exe</code>（无需管理员权限），程序会自动拉起 OpenRGB SDK Server 与传感器伴侣进程</div></div>
+      <div class="step"><span class="n"></span><div>浏览器打开 <code>http://127.0.0.1:8181/</code>（或在设置中开启「启动时打开 WebRGB 管理页面」）；手机 / 平板可通过设置菜单中的二维码扫码访问</div></div>
+    </div>
+    <div class="callout">内存 / 主板 SMBus 灯控需系统已安装 <a href="https://github.com/namazso/PawnIO.Setup/releases" target="_blank" rel="noopener">PawnIO</a> 驱动。</div>
+
+    <h3>从源码编译（Rust）</h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div>安装 Rust 工具链（<code>cargo</code>），进入项目源码目录执行单元测试与 Release 编译：
+        <div class="license-block">cargo test
+cargo build --release
+Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force</div>
+      </div></div>
+      <div class="step"><span class="n"></span><div>如需精简分发，仅拷贝 <code>WebRGB.exe</code>、<code>index.html</code>、<code>config.ini</code>、<code>lhm_helper.exe*</code>、资源文件及精简后的 <code>OpenRGB Windows 64-bit/</code>、<code>LibreHardwareMonitor/</code> 即可运行，无需 <code>src/</code> 与 <code>target/</code></div></div>
+    </div>
+
+    <h3>目录结构（Rust 工程版）</h3>
+    <div class="license-block">WebRGB RUST/
+├─ WebRGB.exe                         # 原生 Rust 主程序（端口 8181）
+├─ index.html                         # 前端控制台（单文件，6 套主题 + 自动下载进度弹窗）
+├─ lhm_helper.exe / .config           # .NET 4.8 传感器伴侣进程（NDJSON）
+├─ download_deps.bat / .ps1           # 手动下载/更新 OpenRGB 与 LHM 运行时脚本
+├─ config.ini                         # 灯效 / UI 配置持久化
+├─ Cargo.toml / Cargo.lock            # Rust 工程与依赖锁定
+├─ src/
+│  ├─ main.rs / config.rs / state.rs  # 入口、配置持久化与全局状态
+│  ├─ engine/                         # 灯效主循环、WASAPI 音乐同步、DXGI 屏幕同步
+│  ├─ hardware/                       # OpenRGB、GPU、VIA、HID++ 鼠标、PrismSync、米家灯带、NVML
+│  ├─ web/                            # Axum HTTP/REST 接口
+│  └─ util/                           # 色彩与等比例重采样、网络工具模块
+├─ lhm_helper/                        # lhm_helper.exe C# 源码
+├─ OpenRGB Windows 64-bit/            # OpenRGB 运行时
+└─ LibreHardwareMonitor/              # LibreHardwareMonitorLib.dll 运行时</div>
+  </section>
+
+  <!-- ================= 联系与开源 ================= -->
+  <section id="license">
+    <h2><span class="no">6</span>联系</h2>
+    <p>问题反馈 / 建议 / 合作：<b>cloudol@gmail.com</b></p>
+  </section>
+
+  <section id="gpl">
+    <h2><span class="no">7</span>开源许可（GPL）</h2>
+    <p>WebRGB（含 Rust 后端源码 <code>src/</code>、<code>lhm_helper/</code> 与前端 <code>index.html</code>）以 <b>GNU General Public License v3.0（GPL-3.0）</b> 发布。</p>
+    <div class="license-block">WebRGB - Unified RGB lighting control via web console
+Copyright (C) 2026 cloudol &lt;cloudol@gmail.com&gt;
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.</div>
+    <ul>
+      <li>你可以自由地使用、学习、修改和再分发本项目，但依据 GPL-3.0，<b>再分发时必须同样以 GPL-3.0 开源</b>并保留版权声明。</li>
+      <li>本程序不提供任何担保；详见 GPL-3.0 许可证正文（<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0</a>）。</li>
+      <li><b>随附的第三方组件</b>遵循其自身许可证：<a href="https://gitlab.com/CalcProgrammer1/OpenRGB" target="_blank" rel="noopener">OpenRGB</a>（GPL-2.0）、<a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a>（GPL-2.0+，含模块链接例外条款），使用与再分发时请一并遵守。</li>
+      <li>完整许可证文本请随分发附带 <code>COPYING</code>（GPL-3.0 全文）。</li>
+    </ul>
+  </section>
+
+  <!-- ================= wordmark footer ================= -->
+  <footer class="wm-footer">
+    <div class="wm-inner">
+      <div class="wm-brand">
+        <span class="wm-wordmark">WebRGB</span>
+        <p class="wm-desc">统一 RGB 灯效控制 —— 浏览器即控制台，手机平板随手控。</p>
+        <p class="wm-status"><span class="wm-dot" aria-hidden="true"></span>开源项目 · 持续维护</p>
+      </div>
+
+      <nav aria-label="页脚导航" class="wm-nav">
+        <div>
+          <p class="wm-col-title">指南</p>
+          <ul class="wm-list">
+            <li><a href="#changelog">更新日志</a></li>
+            <li><a href="#features">主要功能</a></li>
+            <li><a href="#hardware">支持硬件</a></li>
+            <li><a href="#install">安装运行</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="wm-col-title">资源</p>
+          <ul class="wm-list">
+            <li><a href="#deps">第三方依赖</a></li>
+            <li><a href="#license">联系作者</a></li>
+            <li><a href="#gpl">开源许可</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="wm-col-title">生态</p>
+          <ul class="wm-list">
+            <li><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a></li>
+            <li><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a></li>
+            <li><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- 手机端：每列折叠，点标题展开（lucide Plus 图标） -->
+      <nav aria-label="页脚导航（移动端）" class="wm-nav-mobile">
+        <details class="wm-details">
+          <summary class="wm-summary"><span>指南</span><svg class="wm-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+          <ul class="wm-mobile-list">
+            <li><a href="#changelog">更新日志</a></li>
+            <li><a href="#features">主要功能</a></li>
+            <li><a href="#hardware">支持硬件</a></li>
+            <li><a href="#install">安装运行</a></li>
+          </ul>
+        </details>
+        <details class="wm-details">
+          <summary class="wm-summary"><span>资源</span><svg class="wm-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+          <ul class="wm-mobile-list">
+            <li><a href="#deps">第三方依赖</a></li>
+            <li><a href="#license">联系作者</a></li>
+            <li><a href="#gpl">开源许可</a></li>
+          </ul>
+        </details>
+        <details class="wm-details">
+          <summary class="wm-summary"><span>生态</span><svg class="wm-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></summary>
+          <ul class="wm-mobile-list">
+            <li><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a></li>
+            <li><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a></li>
+            <li><a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a></li>
+          </ul>
+        </details>
+      </nav>
+    </div>
+
+    <div class="wm-bottom">
+      <p class="wm-mono">© 2026 cloudol</p>
+      <a class="wm-mono" href="mailto:cloudol@gmail.com">cloudol@gmail.com</a>
+      <p>本程序不含任何制造商官方软件，设备协议经社区逆向工程实现，使用风险自担。</p>
+      <a class="wm-credit" href="#gpl">GPL-3.0</a>
+    </div>
+
+    <!-- 大字 product name，渐变淡入背景 -->
+    <p class="wm-giant" aria-hidden="true">WebRGB</p>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WebRGB · Unified RGB Lighting Control</title>
+<style>
+  :root {
+    --page-bg: #f4f5f8;
+    --card-bg: #ffffff;
+    --text: #1f2937;
+    --muted: #5b6472;
+    --accent: #7c5cf0;
+    --accent-soft: rgba(124, 92, 240, .08);
+    --line: rgba(31, 41, 55, .10);
+    --code-bg: #f0f1f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--page-bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 48px 24px 64px; }
+
+  header { text-align: center; padding: 24px 0 36px; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .logo-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: conic-gradient(#ff5f57, #febc2e, #28c840, #28c840, #2f7cf6, #a45cf0, #ff5f57);
+    box-shadow: 0 0 14px rgba(124, 92, 240, .55);
+  }
+  h1 { font-size: 34px; font-weight: 800; letter-spacing: .5px; }
+  h1 .lite { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 15.5px; }
+  .badges { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(124,92,240,.18);
+  }
+  .badge.gray { background: #eef0f4; color: var(--muted); border-color: var(--line); }
+
+  section {
+    background: var(--card-bg); border: 1px solid var(--line); border-radius: 16px;
+    padding: 26px 28px; margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(31,41,55,.04);
+  }
+  h2 { font-size: 20px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+  h2 .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px; font-size: 14px; font-weight: 700;
+    background: var(--accent); color: #fff; flex: none;
+  }
+  h3 { font-size: 15.5px; font-weight: 700; margin: 16px 0 8px; }
+  p { margin-bottom: 8px; }
+  ul, ol { padding-left: 22px; margin-bottom: 8px; }
+  li { margin-bottom: 4px; }
+  li::marker { color: var(--accent); }
+  b, strong { font-weight: 700; }
+  code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px;
+    background: var(--code-bg); border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-weight: 700; background: #fafafc; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td .sub { color: var(--muted); font-size: 12.5px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
+  .feat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #fbfbfd; }
+  .feat .t { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .feat .ico { font-size: 17px; flex: none; }
+  .feat .d { color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  .callout {
+    border-left: 3px solid var(--accent); background: var(--accent-soft);
+    padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 13.5px; margin: 10px 0;
+  }
+  .callout.warn { border-color: #d97706; background: rgba(217,119,6,.07); }
+  .steps { counter-reset: step; }
+  .step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .step:last-child { border-bottom: none; }
+  .step .n {
+    counter-increment: step; flex: none;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step .n::before { content: counter(step); }
+
+  .log-entry { border-left: 2px solid var(--line); padding-left: 18px; margin: 4px 0 12px; }
+  .log-date {
+    display: inline-block; font-weight: 700; font-size: 13px; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid rgba(124,92,240,.18);
+    padding: 2px 12px; border-radius: 999px; margin-bottom: 8px; letter-spacing: .5px;
+  }
+  .log-entry ul { margin-bottom: 0; }
+  .code-block {
+    font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.7;
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; margin: 10px 0; white-space: pre-wrap; color: #374151;
+  }
+
+  .wm-footer {
+    position: relative; overflow: hidden;
+    margin: 32px -24px -64px;
+    background: var(--card-bg); border-top: 1px solid var(--line);
+    text-align: left; color: var(--text); font-size: 15px; padding: 0; line-height: 1.75;
+  }
+  .wm-inner {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px;
+    max-width: 1200px; margin: 0 auto; padding: 52px 24px 28px;
+  }
+  .wm-brand { grid-column: span 5; min-width: 0; }
+  .wm-wordmark { display: block; font-size: 25px; line-height: 1; letter-spacing: -.02em; font-weight: 380; }
+  .wm-desc { margin-top: 16px; max-width: 300px; font-size: 14px; line-height: 22px; color: var(--muted); }
+  .wm-status { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-size: 13px; color: var(--muted); }
+  .wm-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .14);
+  }
+  .wm-nav { grid-column: 7 / span 6; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .wm-col-title {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 11px;
+    letter-spacing: .14em; text-transform: uppercase; color: rgba(91, 100, 114, .8);
+  }
+  .wm-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .wm-list a { font-size: 14px; color: var(--muted); transition: color .18s ease; }
+  .wm-list a:hover { color: var(--text); text-decoration: none; }
+  .wm-bottom {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+    max-width: 1200px; margin: 0 auto; padding: 0 24px 24px;
+    font-size: 13px; color: rgba(91, 100, 114, .8);
+  }
+  .wm-bottom a { color: inherit; }
+  .wm-bottom a:hover { color: var(--text); text-decoration: none; }
+  .wm-mono { font-family: Consolas, "Cascadia Mono", monospace; font-variant-numeric: tabular-nums; }
+  .wm-credit { margin-left: auto; }
+  .wm-giant {
+    margin: -.2em 0 0; text-align: center; font-size: clamp(96px, 18vw, 230px);
+    line-height: .9; letter-spacing: -.04em; font-weight: 340;
+    color: transparent; user-select: none; pointer-events: none;
+    background-image: linear-gradient(to bottom, rgba(124, 92, 240, .32), transparent 85%);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  @media (max-width: 768px) {
+    .wm-inner { grid-template-columns: 1fr; gap: 24px; padding: 40px 24px 24px; }
+    .wm-brand { grid-column: auto; }
+    .wm-nav { grid-column: auto; grid-template-columns: 1fr; gap: 16px; }
+    .wm-giant { font-size: 18vw; }
+    .wm-credit { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo"><span class="logo-dot"></span></div>
+    <h1>Web<span class="lite">RGB</span></h1>
+    <p class="tagline">Unified RGB Lighting Control — Your Browser Is the Console, Desktop or Mobile</p>
+    <div class="badges">
+      <span class="badge">Windows 10 / 11</span>
+      <span class="badge">Rust Native</span>
+      <span class="badge">OpenRGB 1.0+</span>
+      <span class="badge gray">GPL-3.0</span>
+    </div>
+  </header>
+
+  <section id="changelog">
+    <h2><span class="no">1</span>Changelog</h2>
+    <div class="log-entry">
+      <div class="log-date">2026.12.13</div>
+      <ul>
+        <li>Ported backend to native <b>Rust</b> (<code>WebRGB.exe</code>) + .NET 4.8 sensor helper (<code>lhm_helper.exe</code>) — no Python runtime or Administrator privileges required.</li>
+        <li>Added <b>SteelSeries PrismSync</b> (GameSense HTTP API for GameDAC headsets) and <b>Mijia Ambient Light Strip</b> (CH340 USB serial 10-segment ARGB addressable) with default-ON toggles in Settings.</li>
+        <li>Added proportional LED strip resampling (<code>resample_strip</code>) so Rainbow, Light Flow, and Music Sync scale cleanly to each device and zone's actual LED count.</li>
+        <li>Added automatic first-run bootstrap: if <code>OpenRGB Windows 64-bit/</code> or <code>LibreHardwareMonitor/</code> is missing, <code>index.html</code> displays a blurred-backdrop download modal with live percentage and speed (<code>MB/s</code>), then auto-connects once ready.</li>
+        <li>Added single-instance replacement on launch and clean shutdown of <code>OpenRGB.exe</code> &amp; <code>lhm_helper.exe</code> from the web UI Close button.</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.30</div>
+      <ul>
+        <li>Added Endfield theme and refined theme selection logic.</li>
+      </ul>
+    </div>
+    <div class="log-entry">
+      <div class="log-date">2026.11.25</div>
+      <ul>
+        <li>Added direct NVAPI I2C V2 support for Colorful iGame RTX 50-series GPUs.</li>
+        <li>Added wireless mouse battery percentage badge and charging indicator.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2><span class="no">2</span>Key Features</h2>
+    <div class="grid">
+      <div class="feat"><div class="t"><span class="ico">🎨</span>Multi-Mode Lighting</div>
+        <div class="d">Off, Static, Breathing (smooth continuous fade), Flashing, Spectrum Cycle, Rainbow, and Light Flow — proportionally resampled to each device's LED count.</div></div>
+      <div class="feat"><div class="t"><span class="ico">🎵</span>Music Sync</div>
+        <div class="d">Native WASAPI loopback audio capture (with Core Audio session fallback), configurable gamma/gain/floor, live volume flip-color threshold, and per-device scaling.</div></div>
+      <div class="feat"><div class="t"><span class="ico">🖥️</span>Screen Sync</div>
+        <div class="d">Real-time DXGI Desktop Duplication (with GDI fallback) dominant hue extraction mapped smoothly to all lighting zones.</div></div>
+      <div class="feat"><div class="t"><span class="ico">⌨️</span>Direct Peripheral Control</div>
+        <div class="d">Direct HID for VIA keyboards, Logitech HID++ 2.0 mouse RGB &amp; battery, SteelSeries PrismSync GameSense, and Mijia CH340 ARGB light strips.</div></div>
+      <div class="feat"><div class="t"><span class="ico">⚡</span>Hardware Telemetry &amp; GPU</div>
+        <div class="d">Real-time sparkline charts for CPU, per-DIMM memory temperatures, motherboard fans, and GPU clocks/TGP/fan curve tuning.</div></div>
+      <div class="feat"><div class="t"><span class="ico">📱</span>LAN QR Access</div>
+        <div class="d">Generate a local network QR code in Settings to open the exact same console on phones and tablets over port <code>8181</code>.</div></div>
+      <div class="feat"><div class="t"><span class="ico">🌗</span>Six Built-In Themes</div>
+        <div class="d">Graphite Light/Dark, Material 3, TE Hardware, Fluent 2, and Endfield with per-theme custom wallpapers persisted in <code>config.ini</code>.</div></div>
+      <div class="feat"><div class="t"><span class="ico">🚀</span>Zero-Runtime Auto-Bootstrap</div>
+        <div class="d">Standard-user execution with no Python needed; automatically downloads missing OpenRGB/LHM runtimes with live progress and reconnects on completion.</div></div>
+    </div>
+  </section>
+
+  <section id="hardware">
+    <h2><span class="no">3</span>Supported Hardware &amp; OS</h2>
+    <table>
+      <tr><th style="width:140px">Category</th><th>Support Scope</th></tr>
+      <tr><td><b>Operating System</b></td><td>Windows 10 / 11 (x64); <code>WebRGB.exe</code> runs without Administrator privileges</td></tr>
+      <tr><td><b>Runtime</b></td><td>Native Rust binary (<code>WebRGB.exe</code>) + .NET Framework 4.8 (built into Windows, for <code>lhm_helper.exe</code>)</td></tr>
+      <tr><td><b>Motherboard</b></td><td>ASUS Aura series via OpenRGB<div class="sub">Verified on ROG MAXIMUS Z690 HERO (33 LEDs across Mainboard + 4 ARGB headers)</div></td></tr>
+      <tr><td><b>DRAM</b></td><td>ENE SMBus RGB memory via OpenRGB + PawnIO driver (8 LEDs per stick)</td></tr>
+      <tr><td><b>GPU</b></td><td>NVIDIA GPU (NVML power/fan tuning) + Colorful iGame NVAPI I2C V2 (38 LEDs, verified on RTX 5090 D v2)</td></tr>
+      <tr><td><b>Keyboard</b></td><td>QMK / VIA firmware keyboards via direct 32-byte HID (verified on EVO80)</td></tr>
+      <tr><td><b>Mouse</b></td><td>Logitech HID++ 2.0 (<code>0x8071</code>) wireless RGB &amp; battery, or via OpenRGB (verified on PRO 2 LIGHTSPEED)</td></tr>
+      <tr><td><b>Headset</b></td><td>SteelSeries Arctis Pro + GameDAC via local SteelSeries GG GameSense API (toggleable in Settings)</td></tr>
+      <tr><td><b>Light Strip</b></td><td>Mijia Ambient Light Strip (<code>philips.light.strip3</code>) via CH340 USB serial <code>230400</code> 10-segment ARGB (toggleable in Settings)</td></tr>
+    </table>
+    <div class="callout warn">Motherboard and DRAM SMBus lighting in OpenRGB requires the <a href="https://github.com/namazso/PawnIO.Setup/releases" target="_blank" rel="noopener">PawnIO</a> kernel driver installed on the system.</div>
+  </section>
+
+  <section id="deps">
+    <h2><span class="no">4</span>Third-Party Software &amp; Crates</h2>
+    <h3>System Components</h3>
+    <table>
+      <tr><th>Component</th><th>Purpose</th><th>License</th></tr>
+      <tr><td><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a> (1.0+)</td><td>Unified RGB device service (SDK Server on port <code>6742</code>)</td><td>GPL-2.0</td></tr>
+      <tr><td><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a> (2.2+)</td><td>Kernel driver providing SMBus access for OpenRGB DRAM/motherboard detection</td><td>GPL-2.0+</td></tr>
+      <tr><td><a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitor</a></td><td>Hardware sensor telemetry loaded via <code>lhm_helper.exe</code></td><td>MPL-2.0</td></tr>
+    </table>
+    <h3>Rust Crates (Statically Linked)</h3>
+    <table>
+      <tr><th>Crate</th><th>Purpose</th></tr>
+      <tr><td><code>tokio</code> + <code>axum</code> + <code>tower-http</code></td><td>Async runtime and HTTP/REST server on port <code>8181</code></td></tr>
+      <tr><td><code>windows</code> (v0.58)</td><td>WASAPI audio capture, DXGI/GDI screen sync, Job Objects, COM/WMI</td></tr>
+      <tr><td><code>hidapi</code></td><td>Direct HID communication for VIA keyboards and Logitech HID++ mice</td></tr>
+      <tr><td><code>nvml-wrapper</code> + <code>libloading</code></td><td>NVIDIA NVML GPU tuning and dynamic NVAPI I2C V2 loading</td></tr>
+      <tr><td><code>serde</code> + <code>serde_json</code> + <code>qrcode</code> + <code>image</code></td><td>JSON serialization and LAN QR code PNG generation</td></tr>
+    </table>
+  </section>
+
+  <section id="install">
+    <h2><span class="no">5</span>Running &amp; Building</h2>
+    <h3>Quick Launch (Recommended)</h3>
+    <div class="steps">
+      <div class="step"><span class="n"></span><div>Ensure <code>WebRGB.exe</code>, <code>index.html</code>, and <code>lhm_helper.exe</code> (with <code>lhm_helper.exe.config</code>) are in the same folder.</div></div>
+      <div class="step"><span class="n"></span><div>Double-click <code>WebRGB.exe</code> (no elevation needed). If <code>OpenRGB Windows 64-bit/</code> or <code>LibreHardwareMonitor/</code> is missing, the browser opens an auto-download modal with live progress and speed, then reconnects automatically.</div></div>
+      <div class="step"><span class="n"></span><div>Open <code>http://127.0.0.1:8181/</code> (or enable <b>Open WebRGB page on startup</b> in Settings). You can also run <code>download_deps.bat</code> anytime to manually update runtimes.</div></div>
+    </div>
+
+    <h3>Building from Source</h3>
+    <div class="code-block">cargo test
+cargo build --release
+Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force</div>
+
+    <h3>Project Layout</h3>
+    <div class="code-block">WebRGB RUST/
+├─ WebRGB.exe                         # Native Rust binary (port 8181)
+├─ index.html                         # Single-file responsive web console
+├─ lhm_helper.exe / .config           # .NET 4.8 sensor helper (NDJSON)
+├─ download_deps.bat / .ps1           # Manual OpenRGB &amp; LHM runtime updater
+├─ config.ini                         # Persisted lighting, UI &amp; sync settings
+├─ Cargo.toml / Cargo.lock            # Rust manifest and lockfile
+├─ src/
+│  ├─ main.rs / config.rs / state.rs  # Entry point, config persistence, app state
+│  ├─ engine/                         # Effect loop, WASAPI music sync, DXGI screen sync
+│  ├─ hardware/                       # OpenRGB, GPU, VIA, Mouse, PrismSync, Mijia, NVML
+│  ├─ web/                            # Axum REST APIs
+│  └─ util/                           # Color resampling and network helpers
+├─ OpenRGB Windows 64-bit/            # OpenRGB runtime
+└─ LibreHardwareMonitor/              # LibreHardwareMonitorLib.dll runtime</div>
+  </section>
+
+  <section id="gpl">
+    <h2><span class="no">6</span>License &amp; Contact</h2>
+    <p>WebRGB is open-source software licensed under the <b>GNU General Public License v3.0 (GPL-3.0)</b>. See the full license text at <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">gnu.org/licenses/gpl-3.0.html</a>.</p>
+    <p>Contact: <b>cloudol@gmail.com</b></p>
+  </section>
+
+  <footer class="wm-footer">
+    <div class="wm-inner">
+      <div class="wm-brand">
+        <span class="wm-wordmark">WebRGB</span>
+        <p class="wm-desc">Unified RGB lighting control — browser-based console for desktop and mobile.</p>
+        <p class="wm-status"><span class="wm-dot" aria-hidden="true"></span>Open Source · Actively Maintained</p>
+      </div>
+      <nav aria-label="Footer navigation" class="wm-nav">
+        <div>
+          <p class="wm-col-title">Guide</p>
+          <ul class="wm-list">
+            <li><a href="#changelog">Changelog</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#hardware">Hardware</a></li>
+            <li><a href="#install">Running</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="wm-col-title">Resources</p>
+          <ul class="wm-list">
+            <li><a href="#deps">Dependencies</a></li>
+            <li><a href="#gpl">License</a></li>
+            <li><a href="mailto:cloudol@gmail.com">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="wm-col-title">Ecosystem</p>
+          <ul class="wm-list">
+            <li><a href="https://openrgb.org" target="_blank" rel="noopener">OpenRGB</a></li>
+            <li><a href="https://github.com/namazso/PawnIO" target="_blank" rel="noopener">PawnIO</a></li>
+            <li><a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor" target="_blank" rel="noopener">LibreHardwareMonitor</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <div class="wm-bottom">
+      <p class="wm-mono">© 2026 cloudol</p>
+      <a class="wm-mono" href="mailto:cloudol@gmail.com">cloudol@gmail.com</a>
+      <a class="wm-credit" href="#gpl">GPL-3.0</a>
+    </div>
+    <p class="wm-giant" aria-hidden="true">WebRGB</p>
+  </footer>
+
+</div>
+</body>
+</html>

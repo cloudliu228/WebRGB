@@ -246,16 +246,7 @@ impl ColorfulGpuDevice {
         if rgb_list.is_empty() {
             return;
         }
-        let mut norm = Vec::with_capacity(COLORFUL_V2_LEDS);
-        if rgb_list.len() >= COLORFUL_V2_LEDS {
-            norm.extend_from_slice(&rgb_list[..COLORFUL_V2_LEDS]);
-        } else if rgb_list.len() == 1 {
-            norm.resize(COLORFUL_V2_LEDS, rgb_list[0]);
-        } else {
-            norm.extend_from_slice(rgb_list);
-            let tail = *rgb_list.last().unwrap();
-            norm.resize(COLORFUL_V2_LEDS, tail);
-        }
+        let norm = crate::util::color::resample_strip(rgb_list, COLORFUL_V2_LEDS);
 
         if let Ok(mut last) = self.last_rgb.lock() {
             if !force {

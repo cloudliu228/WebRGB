@@ -797,25 +797,15 @@ impl OpenRgbManager {
             }
         }
         if dev.dev_type == DeviceType::Motherboard && !dev.zones.is_empty() {
-            let ref_n = dev.zones.iter().map(|z| z.num_leds).max().unwrap_or(0);
-            let ref_slice = if ref_n > 0 && rgb_list.len() >= ref_n {
-                &rgb_list[..ref_n]
-            } else {
-                rgb_list
-            };
             for (z_idx, z) in dev.zones.iter().enumerate() {
                 if z.num_leds == 0 {
                     continue;
                 }
-                let cols: Vec<[u8; 3]> = (0..z.num_leds)
-                    .map(|i| ref_slice[i % ref_slice.len()])
-                    .collect();
+                let cols = crate::util::color::resample_strip(rgb_list, z.num_leds);
                 let _ = client.update_zone_leds(dev_idx, z_idx, &cols);
             }
         } else if dev.num_leds > 0 {
-            let cols: Vec<[u8; 3]> = (0..dev.num_leds)
-                .map(|i| rgb_list[i % rgb_list.len()])
-                .collect();
+            let cols = crate::util::color::resample_strip(rgb_list, dev.num_leds);
             client.update_leds(dev_idx, &cols)?;
         }
         Ok(())

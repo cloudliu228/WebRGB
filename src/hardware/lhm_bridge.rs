@@ -310,6 +310,19 @@ impl LhmBridge {
                 thread::sleep(Duration::from_secs(5));
                 continue;
             }
+            let lhm_ready = self
+                .helper_path
+                .parent()
+                .map(|p| {
+                    p.join("LibreHardwareMonitor")
+                        .join("LibreHardwareMonitorLib.dll")
+                        .exists()
+                })
+                .unwrap_or(false);
+            if !lhm_ready {
+                thread::sleep(Duration::from_secs(1));
+                continue;
+            }
             let child_res = Command::new(&self.helper_path)
                 .stdin(Stdio::piped())
                 .stdout(Stdio::piped())

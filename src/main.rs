@@ -62,9 +62,11 @@ async fn main() {
         }
     }
 
-    let exe_path = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("webrgb.exe"));
+    let exe_path = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("WebRGB.exe"));
     let base_dir = resolve_base_dir(&exe_path);
     tracing::info!("WebRGB Rust starting in {:?}", base_dir);
+
+    win_sys::kill_other_self_instances();
 
     let addr = SocketAddr::from(([0, 0, 0, 0], WEB_PORT));
     let listener = match tokio::net::TcpListener::bind(addr).await {

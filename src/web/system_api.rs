@@ -261,6 +261,43 @@ pub async fn post_mijia_sync(
     Json(json!({ "ok": true, "enabled": body.enabled }))
 }
 
+pub async fn get_deps_status(State(st): State<Arc<AppState>>) -> Json<Value> {
+    let s = st
+        .deps_status
+        .read()
+        .map(|g| g.clone())
+        .unwrap_or_else(|_| crate::hardware::win_sys::DepsStatus {
+            missing_openrgb: false,
+            missing_lhm: false,
+            downloading: false,
+            done: true,
+            error: None,
+            stage: String::new(),
+            percent: 100.0,
+            downloaded_mb: 0.0,
+            total_mb: 0.0,
+            speed: String::new(),
+        });
+    Json(json!({
+        "ok": true,
+        "missing_openrgb": s.missing_openrgb,
+        "missing_lhm": s.missing_lhm,
+        "downloading": s.downloading,
+        "done": s.done,
+        "error": s.error,
+        "stage": s.stage,
+        "percent": s.percent,
+        "downloaded_mb": s.downloaded_mb,
+        "total_mb": s.total_mb,
+        "speed": s.speed,
+    }))
+}
+
+pub async fn post_deps_download(State(st): State<Arc<AppState>>) -> Json<Value> {
+    st.start_deps_download_if_needed();
+    Json(json!({ "ok": true }))
+}
+
 pub async fn get_lan(State(st): State<Arc<AppState>>) -> Json<Value> {
     let (ips, primary) = lan_ips();
     let urls: Vec<String> = ips
@@ -311,6 +348,8 @@ pub async fn post_service(
         tokio::time::sleep(Duration::from_millis(400)).await;
         if action == "restart" {
             let _ = win_sys::spawn_self_restart(&exe);
+        } else if action == "stop" {
+            win_sys::kill_openrgb();
         }
         std::process::exit(0);
     });

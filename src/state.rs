@@ -33,6 +33,7 @@ pub struct AppState {
     pub mijia_strip: Option<Arc<MijiaStripDevice>>,
     pub steelseries_sync: Arc<AtomicBool>,
     pub mijia_sync: Arc<AtomicBool>,
+    pub deps_status: Arc<RwLock<crate::hardware::win_sys::DepsStatus>>,
     pub engine: Arc<LightingEngine>,
     pub apply_lock: Mutex<()>,
     pub mode_speeds: RwLock<BTreeMap<String, f64>>,
@@ -41,6 +42,23 @@ pub struct AppState {
 
 impl AppState {
     pub fn new(base_dir: PathBuf, exe_path: PathBuf, web_port: u16) -> Arc<Self> {
+        let (miss_orgb, miss_lhm) = crate::hardware::win_sys::check_missing_deps(&base_dir);
+        let deps_status = Arc::new(RwLock::new(crate::hardware::win_sys::DepsStatus {
+            missing_openrgb: miss_orgb,
+            missing_lhm: miss_lhm,
+            downloading: miss_orgb || miss_lhm,
+            done: !(miss_orgb || miss_lhm),
+            error: None,
+            stage: if miss_orgb || miss_lhm {
+                "正在准备下载缺失的运行组件...".into()
+            } else {
+                "就绪".into()
+            },
+            percent: if miss_orgb || miss_lhm { 0.0 } else { 100.0 },
+            downloaded_mb: 0.0,
+            total_mb: 0.0,
+            speed: String::new(),
+        }));
         let config = Arc::new(ConfigStore::new(base_dir.clone()));
         let lhm = LhmBridge::start(base_dir.clone(), Arc::clone(&config));
         let nvml = Arc::new(NvmlOc::new());
@@ -83,6 +101,7 @@ impl AppState {
             mijia_strip,
             steelseries_sync,
             mijia_sync,
+            deps_status,
             engine,
             apply_lock: Mutex::new(()),
             mode_speeds: RwLock::new(speeds),
@@ -90,12 +109,47 @@ impl AppState {
         });
 
         let boot_st = Arc::clone(&state);
-        thread::Builder::new()
-            .name("startup-lighting-restore".into())
-            .spawn(move || boot_st.restore_lighting_on_boot())
-            .ok();
+        if miss_orgb || miss_lhm {
+            boot_st.start_deps_download_if_needed();
+        } else {
+            thread::Builder::new()
+                .name("startup-lighting-restore".into())
+                .spawn(move || boot_st.restore_lighting_on_boot())
+                .ok();
+        }
 
         state
+    }
+
+    pub fn start_deps_download_if_needed(self: &Arc<Self>) {
+        if let Ok(mut g) = self.deps_status.write() {
+            if g.done {
+                return;
+            }
+            g.downloading = true;
+            g.error = None;
+        }
+        let st = Arc::clone(self);
+        thread::Builder::new()
+            .name("deps-auto-downloader".into())
+            .spawn(move || {
+                let ok = crate::hardware::win_sys::run_deps_download(&st.base_dir, &st.deps_status);
+                if ok {
+                    if let Ok(mut g) = st.deps_status.write() {
+                        g.stage = "正在启动 OpenRGB 与传感器服务并重连设备...".into();
+                        g.percent = 100.0;
+                        g.speed = String::new();
+                    }
+                    st.openrgb.mark_mode_dirty();
+                    st.restore_lighting_on_boot();
+                    if let Ok(mut g) = st.deps_status.write() {
+                        g.downloading = false;
+                        g.done = true;
+                        g.stage = "完成".into();
+                    }
+                }
+            })
+            .ok();
     }
 
     fn restore_lighting_on_boot(&self) {

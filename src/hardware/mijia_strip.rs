@@ -310,12 +310,7 @@ impl MijiaStripDevice {
             return;
         }
         // Resample strip into 10 logical segments for ARGB addressable control
-        let mut segs = Vec::with_capacity(10);
-        let n = strip.len();
-        for i in 0..10 {
-            let idx = (i * n) / 10;
-            segs.push(strip[idx.min(n - 1)]);
-        }
+        let segs = crate::util::color::resample_strip(strip, 10);
         if let Ok(mut st) = self.status.lock() {
             *st = ("Direct".to_string(), segs[0]);
         }

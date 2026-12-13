@@ -16,6 +16,8 @@ use tower_http::cors::CorsLayer;
 
 const STATIC_WHITELIST: &[(&str, &str, &str)] = &[
     ("/README.html", "README.html", "text/html; charset=utf-8"),
+    ("/README.cn.html", "README.cn.html", "text/html; charset=utf-8"),
+    ("/README.en.html", "README.en.html", "text/html; charset=utf-8"),
     ("/Geforce Bold.ttf", "Geforce Bold.ttf", "font/ttf"),
     ("/Geforce%20Bold.ttf", "Geforce Bold.ttf", "font/ttf"),
     ("/Geforce Light.ttf", "Geforce Light.ttf", "font/ttf"),
@@ -63,6 +65,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
             "/api/mijia_sync",
             get(system_api::get_mijia_sync).post(system_api::post_mijia_sync),
         )
+        .route("/api/deps_status", get(system_api::get_deps_status))
+        .route("/api/deps_download", post(system_api::post_deps_download))
         .route("/api/lan", get(system_api::get_lan))
         .route("/api/qr", get(system_api::get_qr))
         .route("/api/service", post(system_api::post_service))

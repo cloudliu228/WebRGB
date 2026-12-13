@@ -6491,7 +6491,7 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
         <input type="file" id="bgFile" accept="image/jpeg,image/png" style="display:none" />
         <div class="settings-row" style="margin-top:6px">
           <span class="settings-label" data-i18n="settings.readmeLabel">使用说明</span>
-          <a class="qr-btn" id="readmeLink" href="/README.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;" data-i18n="settings.readmeBtn">打开 README.html</a>
+          <a class="qr-btn" id="readmeLink" href="/README.cn.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;" data-i18n="settings.readmeBtn">打开 README.cn.html</a>
         </div>
       </div>
     </div>
@@ -6762,7 +6762,7 @@ const I18N = {
     "settings.bgResetTip": "仅移除「{skin}」的背景图，恢复该皮肤默认背景",
     "settings.bgHintDefault": "支持 JPG / PNG；为当前皮肤单独设置，也可把图片拖到窗口",
     "settings.bgDrop": "把图片拖到这里", "settings.bgAlt": "背景预览",
-    "settings.readmeLabel": "使用说明", "settings.readmeBtn": "打开 README.html",
+    "settings.readmeLabel": "使用说明", "settings.readmeBtn": "打开 README.cn.html",
     "settings.bgTypeErr": "仅支持 JPG / PNG 图片", "settings.bgSizeErr": "图片过大（上限 25MB）",
     "settings.bgProc": "正在处理…", "settings.bgApplied": "已应用自定义背景图（仅此皮肤，居中固定）",
     "settings.bgSetErr": "设置失败：{err}", "settings.bgResetting": "正在恢复默认…",
@@ -6879,7 +6879,7 @@ const I18N = {
     "settings.bgResetTip": "Remove custom background for \"{skin}\" and restore its default",
     "settings.bgHintDefault": "Supports JPG / PNG; saved per theme. You can also drop an image here",
     "settings.bgDrop": "Drop image here", "settings.bgAlt": "Background preview",
-    "settings.readmeLabel": "Documentation", "settings.readmeBtn": "Open README.html",
+    "settings.readmeLabel": "Documentation", "settings.readmeBtn": "Open README.en.html",
     "settings.bgTypeErr": "Only JPG / PNG images are supported", "settings.bgSizeErr": "Image too large (max 25MB)",
     "settings.bgProc": "Processing…", "settings.bgApplied": "Custom background applied (this theme only)",
     "settings.bgSetErr": "Failed: {err}", "settings.bgResetting": "Restoring default…",
@@ -9229,6 +9229,10 @@ function applyLang(lang) {
   if (mjSw) mjSw.title = t("settings.mijiaSyncTip");
   if (mijiaSyncHint && mijiaSyncToggle) {
     mijiaSyncHint.textContent = t(mijiaSyncToggle.checked ? "settings.mijiaSyncOn" : "settings.mijiaSyncOff");
+  }
+  const readmeLink = document.getElementById("readmeLink");
+  if (readmeLink) {
+    readmeLink.href = (currentLang === "en") ? "/README.en.html" : "/README.cn.html";
   }
   qrBtn.title = t("settings.qrBtnTip");
   if (qrBox.style.display === "none") qrHint.textContent = t("settings.qrHintDefault");
