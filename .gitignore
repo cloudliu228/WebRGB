@@ -1,0 +1,26 @@
+# ---- Rust ----
+/target/
+**/*.rs.bk
+*.pdb
+
+# ---- Build outputs ----
+*.exe
+!lhm_helper.exe.config
+
+# ---- Third-party binaries (fetch via download_deps.bat / download_deps.ps1) ----
+OpenRGB Windows 64-bit/
+LibreHardwareMonitor/
+lhm_helper/bin/
+lhm_helper/obj/
+
+# ---- Runtime / user data ----
+*.log
+.env
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.py[codz]
