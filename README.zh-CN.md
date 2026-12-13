@@ -43,7 +43,7 @@
 - **GPU 功耗与风扇控制（`nvml_oc.rs`）**：可直接在 `GPU` 标签页调整 GPU 功耗墙（`%`）、风扇转速（`%`）及风扇 `自动` 模式。
 
 ### 5. 桌面与局域网便利功能
-- **免安装原生二进制**：直接双击 `webrgb.exe` 即可运行（无需管理员权限，无需安装 Python）；子进程（`OpenRGB.exe`、`lhm_helper.exe`）托管在 Windows Job Object 中，主程序退出时自动清理。
+- **免安装原生二进制**：直接双击 `WebRGB.exe` 即可运行（无需管理员权限，无需安装 Python）；子进程（`OpenRGB.exe`、`lhm_helper.exe`）托管在 Windows Job Object 中，主程序退出时自动清理。
 - **局域网手机控制**：设置页内置二维码生成器，可通过局域网（`http://<主机IP>:8181`）用手机/平板即时访问。
 - **Windows 集成**：支持在设置菜单切换 Windows 开机自动启动、启动时自动打开 WebRGB 管理页面，以及从 Web 界面重启或停止后台服务。
 
@@ -57,7 +57,7 @@
 - 若需要 OpenRGB 通过 SMBus 控制内存/主板灯效，系统需已安装 **PawnIO 驱动**
 
 ### 直接运行
-1. 双击 **`webrgb.exe`**（无需管理员权限）。
+1. 双击 **`WebRGB.exe`**（无需管理员权限）。
 2. 在浏览器打开 `http://127.0.0.1:8181/`（或在设置中开启「启动时打开 WebRGB 管理页面」）。
 
 ### 从源码编译（Rust）
@@ -65,7 +65,7 @@
 ```powershell
 cargo test
 cargo build --release
-Copy-Item target\release\webrgb.exe .\webrgb.exe -Force
+Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force
 ```
 
 ---
@@ -74,7 +74,7 @@ Copy-Item target\release\webrgb.exe .\webrgb.exe -Force
 
 | 路径 | 说明 |
 | --- | --- |
-| `webrgb.exe` | 编译后的原生 Rust 主程序（`8181` 端口 HTTP 服务、灯效引擎、OpenRGB 与 HID 控制器） |
+| `WebRGB.exe` | 编译后的原生 Rust 主程序（`8181` 端口 HTTP 服务、灯效引擎、OpenRGB 与 HID 控制器） |
 | `index.html` | 单文件响应式 Web 前端（6 套主题、灯效/CPU/GPU 标签页、设置） |
 | `lhm_helper.exe` | .NET Framework 4.8 传感器伴侣进程，通过 NDJSON 桥接 `LibreHardwareMonitorLib.dll` |
 | `src/main.rs`、`config.rs`、`state.rs` | 程序入口、`config.ini` 持久化、全局运行时状态 |

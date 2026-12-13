@@ -43,7 +43,7 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **GPU Power & Fan Control (`nvml_oc.rs`)**: Adjust GPU Power Limit (`%`), Fan Speed (`%`), and `Auto` fan mode directly from the `GPU` tab.
 
 ### 5. Desktop & LAN Convenience
-- **Zero-Runtime Native Binary**: Run `webrgb.exe` directly without Administrator privileges or Python installed; child processes (`OpenRGB.exe`, `lhm_helper.exe`) are managed in a Windows Job Object and exit cleanly together.
+- **Zero-Runtime Native Binary**: Run `WebRGB.exe` directly without Administrator privileges or Python installed; child processes (`OpenRGB.exe`, `lhm_helper.exe`) are managed in a Windows Job Object and exit cleanly together.
 - **LAN Mobile Control**: Built-in QR code generator in Settings for instant phone/tablet access over your local network (`http://<host-ip>:8181`).
 - **Windows Integration**: Toggle Windows autostart, open the WebRGB management page automatically on startup, and restart or stop the service from the web UI.
 
@@ -57,7 +57,7 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **PawnIO driver** installed on the system if OpenRGB needs SMBus access for DRAM/motherboard lighting
 
 ### Running Prebuilt Binary
-1. Double-click **`webrgb.exe`** (no Administrator elevation required).
+1. Double-click **`WebRGB.exe`** (no Administrator elevation required).
 2. Open your browser at `http://127.0.0.1:8181/` (or enable **Open WebRGB on startup** in Settings).
 
 ### Building from Source (Rust)
@@ -65,7 +65,7 @@ Requires the Rust toolchain (`cargo`) and, if rebuilding the sensor helper, .NET
 ```powershell
 cargo test
 cargo build --release
-Copy-Item target\release\webrgb.exe .\webrgb.exe -Force
+Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force
 ```
 
 ---
@@ -74,7 +74,7 @@ Copy-Item target\release\webrgb.exe .\webrgb.exe -Force
 
 | Path | Description |
 | --- | --- |
-| `webrgb.exe` | Compiled native Rust executable (HTTP server on `8181`, effect engine, OpenRGB & HID controllers) |
+| `WebRGB.exe` | Compiled native Rust executable (HTTP server on `8181`, effect engine, OpenRGB & HID controllers) |
 | `index.html` | Single-file responsive web frontend (6 themes, lighting/CPU/GPU tabs, settings) |
 | `lhm_helper.exe` | .NET Framework 4.8 sidecar bridging `LibreHardwareMonitorLib.dll` over NDJSON |
 | `src/main.rs`, `config.rs`, `state.rs` | Application entry, `config.ini` persistence, shared runtime state |

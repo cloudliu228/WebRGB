@@ -6233,6 +6233,41 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button {
 html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel) {
   color: #ffffff;
 }
+  body.deps-blur .wrap {
+    filter: blur(8px);
+    pointer-events: none;
+    user-select: none;
+    transition: filter .25s ease;
+  }
+  .deps-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(10, 14, 24, .46);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .deps-overlay.open { display: flex; }
+  .deps-window {
+    width: 100%; max-width: 440px; border-radius: 18px; padding: 22px 24px;
+    background: var(--card, rgba(255,255,255,.92));
+    color: var(--text, #1f2937);
+    border: 1px solid var(--line-strong, rgba(255,255,255,.22));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+  }
+  .deps-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .deps-desc { font-size: 13px; color: var(--muted, #64748b); line-height: 1.6; margin-bottom: 14px; }
+  .deps-stage { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+  .deps-prog-track {
+    width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+    background: rgba(128, 128, 128, .22);
+  }
+  .deps-prog-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent, #7c5cf0), #38bdf8);
+    transition: width .2s ease;
+  }
+  .deps-err { margin-top: 12px; font-size: 12.5px; color: #ef4444; display: none; }
+  .deps-actions { margin-top: 14px; display: none; justify-content: flex-end; }
 </style>
 </head>
 <body>
@@ -6251,6 +6286,21 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
 <div class="blob" style="top:18%;right:-140px;width:600px;height:600px;background:radial-gradient(circle,#818cf8,transparent 68%);animation-delay:-5s;opacity:.4;"></div>
 <div class="blob" style="bottom:-180px;left:22%;width:640px;height:640px;background:radial-gradient(circle,#7dd3fc,transparent 68%);animation-delay:-9s;opacity:.42;"></div>
 <div class="blob" style="top:55%;left:-160px;width:440px;height:440px;background:radial-gradient(circle,#a78bfa,transparent 68%);animation-delay:-13s;opacity:.30;"></div>
+<div class="deps-overlay" id="depsOverlay" role="dialog" aria-modal="true" aria-labelledby="depsTitle">
+  <div class="deps-window">
+    <div class="deps-title" id="depsTitle">正在初始化运行组件</div>
+    <div class="deps-desc" id="depsDesc">检测到缺少以下运行组件，正在自动下载最新版本。下载完成后将自动启动服务并运行，无需手动操作：</div>
+    <div class="deps-stage">
+      <span id="depsStageText">正在准备下载...</span>
+      <span id="depsPctText">0%</span>
+    </div>
+    <div class="deps-prog-track"><div class="deps-prog-fill" id="depsProgFill"></div></div>
+    <div class="deps-err" id="depsErrText"></div>
+    <div class="deps-actions" id="depsActions">
+      <button class="qr-btn" id="depsRetryBtn" type="button">重试下载</button>
+    </div>
+  </div>
+</div>
 <div class="wrap">
   <!-- 顶部固定全宽悬浮条: 状态/重启/关闭/全屏 -->
   <div class="float-panel" id="floatPanel">
@@ -11978,6 +12028,90 @@ document.getElementById("ocReset").onclick = () => ocPost({ reset: true });
     update();
     overlay.classList.add("show");
   };
+})();
+
+(function initDepsDownloader(){
+  const overlay = document.getElementById("depsOverlay");
+  if (!overlay) return;
+  const descEl = document.getElementById("depsDesc");
+  const stageEl = document.getElementById("depsStageText");
+  const pctEl = document.getElementById("depsPctText");
+  const fillEl = document.getElementById("depsProgFill");
+  const errEl = document.getElementById("depsErrText");
+  const actEl = document.getElementById("depsActions");
+  const retryBtn = document.getElementById("depsRetryBtn");
+  let timer = null;
+
+  function setOpen(open) {
+    overlay.classList.toggle("open", open);
+    document.body.classList.toggle("deps-blur", open);
+  }
+
+  async function poll() {
+    try {
+      const r = await apiFetch("/api/deps_status", { cache: "no-store" });
+      const d = await r.json();
+      if (!d || !d.ok) return;
+
+      const items = [];
+      if (d.missing_openrgb) items.push("OpenRGB Windows 64-bit");
+      if (d.missing_lhm) items.push("LibreHardwareMonitor");
+      if (items.length && descEl) {
+        descEl.textContent = (typeof currentLang !== "undefined" && currentLang === "en")
+          ? `Missing runtime components (${items.join(", ")}). Downloading the latest version automatically; WebRGB will start and run automatically once finished:`
+          : `检测到缺少运行组件（${items.join("、")}），正在自动下载最新版本。下载完成后将自动启动服务并运行，无需手动操作：`;
+      }
+
+      if (stageEl) stageEl.textContent = d.stage || "";
+      const pct = Math.max(0, Math.min(100, Number(d.percent || 0)));
+      if (fillEl) fillEl.style.width = pct.toFixed(1) + "%";
+      if (pctEl) {
+        const parts = [`${pct.toFixed(1)}%`];
+        if (d.total_mb > 0) {
+          parts.push(`${Number(d.downloaded_mb).toFixed(2)} / ${Number(d.total_mb).toFixed(2)} MB`);
+        } else if (d.downloaded_mb > 0) {
+          parts.push(`${Number(d.downloaded_mb).toFixed(2)} MB`);
+        }
+        if (d.speed) parts.push(d.speed);
+        pctEl.textContent = parts.join(" · ");
+      }
+
+      if (d.error) {
+        if (errEl) { errEl.textContent = d.error; errEl.style.display = "block"; }
+        if (actEl) actEl.style.display = "flex";
+        if (timer) { clearInterval(timer); timer = null; }
+        return;
+      } else {
+        if (errEl) errEl.style.display = "none";
+        if (actEl) actEl.style.display = "none";
+      }
+
+      if (d.done) {
+        if (timer) { clearInterval(timer); timer = null; }
+        setTimeout(() => {
+          setOpen(false);
+          if (typeof loadDevices === "function") loadDevices();
+          if (typeof refreshStatus === "function") refreshStatus();
+        }, 600);
+        return;
+      }
+
+      if (d.missing_openrgb || d.missing_lhm || d.downloading) {
+        setOpen(true);
+        if (!timer) timer = setInterval(poll, 150);
+      }
+    } catch (e) {}
+  }
+
+  if (retryBtn) {
+    retryBtn.onclick = async () => {
+      try { await apiFetch("/api/deps_download", { method: "POST" }); } catch (e) {}
+      if (!timer) timer = setInterval(poll, 150);
+      poll();
+    };
+  }
+
+  poll();
 })();
 </script>
 
