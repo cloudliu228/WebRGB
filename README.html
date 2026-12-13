@@ -230,8 +230,11 @@
       <div class="log-date">2026.12.13</div>
       <ul>
         <li>后端全面移植为原生 <b>Rust</b>（<code>WebRGB.exe</code>）+ .NET 传感器伴侣进程（<code>lhm_helper.exe</code>），无需 Python 运行时，普通用户权限即可启动</li>
+        <li>新增 <b>SteelSeries PrismSync</b>（GameDAC 耳机等 GameSense API）与 <b>米家追光氛围灯带</b>（CH340 串口 10 段 ARGB 可寻址）自动识别同步，并在设置菜单提供开关（默认开启）</li>
+        <li>新增各设备/分区实际灯珠数等比例重采样（<code>resample_strip</code>），音乐同步与流光模式按主板各区、内存、显卡 38 颗与米家灯带长度精确缩放</li>
+        <li>支持首次启动网页模糊弹窗自动下载最新 <code>OpenRGB</code> 与 <code>LibreHardwareMonitor</code>（精确百分比与实时速度显示，完成后自动重连）；重复启动自动替换旧进程，顶部关闭同步结束 <code>OpenRGB.exe</code></li>
         <li>新增罗技无线鼠标 HID++ 2.0（<code>0x8071</code>）独立线程直控灯效，优化呼吸模式无极渐变、音乐同步键盘前景翻色与模式切换稳健性</li>
-        <li>设置菜单新增「启动时打开 WebRGB 管理页面」，支持精简运行时独立目录部署</li>
+        <li>设置菜单新增「启动时打开 WebRGB 管理页面」，支持独立运行时目录部署（<code>download_deps.bat</code>）</li>
         <li>优化多主题视觉细节（暗色毛玻璃质感、鼠标指针光效覆盖设置/风扇弹窗、移动端防闪烁与背景模糊修复）</li>
       </ul>
     </div>
@@ -273,7 +276,7 @@
     <h2><span class="no">2</span>主要功能</h2>
     <div class="grid">
       <div class="feat"><div class="t"><span class="ico">🎨</span>多模式灯效</div>
-        <div class="d">关闭 / 静态 / 呼吸（平滑连续明暗渐变）/ 闪烁 / 频谱循环 / 彩虹 / 流光（双色渐变与三段自定义），支持全设备或分硬件控制。</div></div>
+        <div class="d">关闭 / 静态 / 呼吸（平滑连续渐变）/ 闪烁 / 频谱循环 / 彩虹 / 流光，并按主板各分区、内存、显卡与灯带的实际灯珠数等比例重采样缩放。</div></div>
       <div class="feat"><div class="t"><span class="ico">🎵</span>音乐同步</div>
         <div class="d">基于原生 WASAPI 回环捕获的<strong>设备无关</strong>音频电平（自动回退核心音频会话计量），支持指定输出设备子串匹配、键盘/鼠标前景翻色阈值与电平条实时显示。</div></div>
       <div class="feat"><div class="t"><span class="ico">🖥️</span>屏幕同步</div>
@@ -286,8 +289,8 @@
         <div class="d">设置菜单一键生成局域网地址二维码，手机 / 平板扫码即开控制面板（8181 端口）。</div></div>
       <div class="feat"><div class="t"><span class="ico">🌗</span>六套主题风格</div>
         <div class="d">Graphite Light / Dark、Material 3、TE Hardware、Fluent 2、Endfield 六套主题与独立背景图持久化到 <code>config.ini</code>，重启自动恢复灯光。</div></div>
-      <div class="feat"><div class="t"><span class="ico">🚀</span>免提权自启</div>
-        <div class="d">原生 <code>WebRGB.exe</code> 无需管理员权限，支持开机自启与启动时自动打开管理页面，子进程由 Job Object 托管随主程序退出。</div></div>
+      <div class="feat"><div class="t"><span class="ico">🚀</span>免提权与自动初始化</div>
+        <div class="d">原生 <code>WebRGB.exe</code> 无需管理员权限；缺依赖时网页弹窗实时显示进度与速度自动下载并重连，重复启动自动替换旧进程，关闭时同步清理 <code>OpenRGB.exe</code>。</div></div>
     </div>
   </section>
 
@@ -303,6 +306,8 @@
       <tr><td><b>键盘</b></td><td>VIA 固件键盘（QMK/VIA）<div class="sub">已在 EVO80 上验证，直连 HID、不依赖 OpenRGB</div></td></tr>
       <tr><td><b>鼠标</b></td><td>Logitech HID++ 2.0（<code>0x8071</code>）无线鼠标直控与电量读取，或经 OpenRGB 控制<div class="sub">已在 PRO 2 LIGHTSPEED 上验证，独立发送线程防阻塞</div></td></tr>
       <tr><td><b>显卡</b></td><td>NVIDIA GPU（NVML 功耗墙 / 风扇控制）+ 七彩虹 iGame NVAPI I2C V2 直控<div class="sub">已在 iGame GeForce RTX 5090 D v2 上验证</div></td></tr>
+      <tr><td><b>耳机</b></td><td>SteelSeries Arctis Pro + GameDAC（经本机 SteelSeries GG GameSense API 同步）<div class="sub">可在设置菜单开启/关闭「Steelseries PrismSync同步」（默认开启）</div></td></tr>
+      <tr><td><b>灯带</b></td><td>米家追光氛围灯带（<code>philips.light.strip3</code>，CH340 串口 <code>230400</code> 10 段 ARGB 可寻址）<div class="sub">自动读取灯带物理长度并在设置菜单提供「米家追光氛围灯带同步」开关（默认开启）</div></td></tr>
       <tr><td><b>音频</b></td><td>任意输出设备 —— 音乐同步走系统级回环捕获，对声卡型号无要求（板载 Realtek、USB 声卡、蓝牙耳机均可）</td></tr>
     </table>
     <div class="callout warn">⚠️ 内存 / 主板灯控依赖 PawnIO 内核驱动访问 SMBus，部分杀毒软件可能拦截驱动加载，需放行。</div>
@@ -335,7 +340,7 @@
 
     <h3>直接运行（推荐，无需 Python 环境）</h3>
     <div class="steps">
-      <div class="step"><span class="n"></span><div>确保程序目录下包含 <code>WebRGB.exe</code>、<code>index.html</code>、<code>lhm_helper.exe</code>（及 <code>lhm_helper.exe.config</code>）、<code>OpenRGB Windows 64-bit/</code> 与 <code>LibreHardwareMonitor/</code></div></div>
+      <div class="step"><span class="n"></span><div>确保程序目录下包含 <code>WebRGB.exe</code>、<code>index.html</code>、<code>lhm_helper.exe</code>（及 <code>lhm_helper.exe.config</code>）；若缺少 <code>OpenRGB Windows 64-bit/</code> 或 <code>LibreHardwareMonitor/</code>，首次启动会自动在网页弹窗中下载最新版并重连（也可手动运行 <code>download_deps.bat</code>）</div></div>
       <div class="step"><span class="n"></span><div>首次在局域网手机访问前，如需放行防火墙可执行一次：<div class="license-block">netsh advfirewall firewall add rule name="WebRGB" dir=in action=allow protocol=TCP localport=8181</div></div></div>
       <div class="step"><span class="n"></span><div>双击运行 <code>WebRGB.exe</code>（无需管理员权限），程序会自动拉起 OpenRGB SDK Server 与传感器伴侣进程</div></div>
       <div class="step"><span class="n"></span><div>浏览器打开 <code>http://127.0.0.1:8181/</code>（或在设置中开启「启动时打开 WebRGB 管理页面」）；手机 / 平板可通过设置菜单中的二维码扫码访问</div></div>
@@ -355,16 +360,17 @@ Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force</div>
     <h3>目录结构（Rust 工程版）</h3>
     <div class="license-block">WebRGB RUST/
 ├─ WebRGB.exe                         # 原生 Rust 主程序（端口 8181）
-├─ index.html                         # 前端控制台（单文件，6 套主题）
+├─ index.html                         # 前端控制台（单文件，6 套主题 + 自动下载进度弹窗）
 ├─ lhm_helper.exe / .config           # .NET 4.8 传感器伴侣进程（NDJSON）
+├─ download_deps.bat / .ps1           # 手动下载/更新 OpenRGB 与 LHM 运行时脚本
 ├─ config.ini                         # 灯效 / UI 配置持久化
 ├─ Cargo.toml / Cargo.lock            # Rust 工程与依赖锁定
 ├─ src/
 │  ├─ main.rs / config.rs / state.rs  # 入口、配置持久化与全局状态
 │  ├─ engine/                         # 灯效主循环、WASAPI 音乐同步、DXGI 屏幕同步
-│  ├─ hardware/                       # OpenRGB SDK、NVAPI GPU、VIA 键盘、HID++ 鼠标、NVML
+│  ├─ hardware/                       # OpenRGB、GPU、VIA、HID++ 鼠标、PrismSync、米家灯带、NVML
 │  ├─ web/                            # Axum HTTP/REST 接口
-│  └─ util/                           # 色彩、网络与工具模块
+│  └─ util/                           # 色彩与等比例重采样、网络工具模块
 ├─ lhm_helper/                        # lhm_helper.exe C# 源码
 ├─ OpenRGB Windows 64-bit/            # OpenRGB 运行时
 └─ LibreHardwareMonitor/              # LibreHardwareMonitorLib.dll 运行时</div>

@@ -25,6 +25,7 @@ Switchable live from the top bar theme menu, with independent custom background 
 
 ### 2. Lighting Control & Effects
 - **Modes**: `Off`, `Static`, `Breathing` (smooth continuous brightness curve), `Flashing`, `Spectrum Cycle`, `Rainbow`, `Light Flow` (dual-color gradient + presets + speed slider), `Music Sync`, and `Screen Sync`.
+- **Proportional ARGB Resampling**: Dynamically resamples strip effects (Rainbow, Light Flow, Music Sync) to match each device and zone's actual LED count (motherboard per-zone, DRAM, 38-LED GPU, and 10-segment ARGB Mijia strip).
 - **Targets**: Control the entire system (`All`) or individual zones: `Motherboard`, `DRAM`, `GPU`, `Keyboard`, and `Mouse`.
 - **Music Sync Dynamic Range**: Native WASAPI loopback capture (with Core Audio session meter fallback), configurable contrast (`gamma`), input gain, silence floor, sampling window, live volume flip-color threshold (`kb_threshold`), and linked flip-color devices.
 - **Screen Sync**: Real-time DXGI Desktop Duplication (with GDI fallback) dominant hue extraction and smoothed hardware updates.
@@ -33,6 +34,8 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **Direct GPU RGB Fallback (`gpu_rgb.rs`)**: Direct NVAPI I2C V2 (122-byte protocol) control for Colorful iGame GPUs whose PCI IDs are not yet recognized by OpenRGB (tested on **iGame GeForce RTX 5090 D v2**).
 - **VIA Keyboard Control (`via_keyboard.rs`)**: Direct 32-byte HID lighting control for VIA-compatible keyboards (tested on **EVO80**), including Music Sync foreground flip-color activation.
 - **Direct Mouse RGB & Battery (`mouse_rgb.rs`, `mouse_battery.rs`)**: Direct Logitech HID++ 2.0 (`0x8071`) RGB control on a dedicated sender thread plus live battery percentage and charging indicator (tested on **Logitech PRO 2 LIGHTSPEED**).
+- **SteelSeries PrismSync (`steelseries_rgb.rs`)**: Connects via local SteelSeries GG GameSense HTTP API (`context-color` mode) to sync headsets such as **Arctis Pro + GameDAC** (toggleable in Settings, enabled by default).
+- **Mijia Ambient Light Strip (`mijia_strip.rs`)**: Auto-detects CH340 USB serial (`230400 8N1`), queries physical strip length (`get_length`), and drives 10-segment **ARGB addressable** effects (toggleable in Settings, enabled by default).
 - **DRAM SPD Identification**: Reads memory manufacturer/part info via WMI for device status display.
 
 <img width="1792" height="1828" alt="image" src="https://github.com/user-attachments/assets/25b059fd-d220-4c2d-bb93-f0fb56d05494" />
@@ -43,7 +46,7 @@ Switchable live from the top bar theme menu, with independent custom background 
 - **GPU Power & Fan Control (`nvml_oc.rs`)**: Adjust GPU Power Limit (`%`), Fan Speed (`%`), and `Auto` fan mode directly from the `GPU` tab.
 
 ### 5. Desktop & LAN Convenience
-- **Zero-Runtime Native Binary**: Run `WebRGB.exe` directly without Administrator privileges or Python installed; child processes (`OpenRGB.exe`, `lhm_helper.exe`) are managed in a Windows Job Object and exit cleanly together.
+- **Zero-Runtime Native Binary & Auto-Bootstrap**: Run `WebRGB.exe` directly without Administrator privileges or Python installed. Launching `WebRGB.exe` automatically replaces any previous instance; if `OpenRGB Windows 64-bit/` or `LibreHardwareMonitor/` is missing, `index.html` displays a blurred-backdrop download modal with live percentage, MB progress, and download speed (`MB/s`), then auto-connects once ready. Clicking Close stops `OpenRGB.exe` and `lhm_helper.exe` cleanly before exiting.
 - **LAN Mobile Control**: Built-in QR code generator in Settings for instant phone/tablet access over your local network (`http://<host-ip>:8181`).
 - **Windows Integration**: Toggle Windows autostart, open the WebRGB management page automatically on startup, and restart or stop the service from the web UI.
 
@@ -53,8 +56,8 @@ Switchable live from the top bar theme menu, with independent custom background 
 
 ### Prerequisites
 - Windows 10 / 11 (x64)
-- **OpenRGB** (`OpenRGB Windows 64-bit/`) and **LibreHardwareMonitor** (`LibreHardwareMonitor/`) runtime files in the application directory
 - **PawnIO driver** installed on the system if OpenRGB needs SMBus access for DRAM/motherboard lighting
+- *(Optional)* `OpenRGB Windows 64-bit/` and `LibreHardwareMonitor/` are downloaded automatically by `WebRGB.exe` on first launch if missing (or manually via `download_deps.bat`)
 
 ### Running Prebuilt Binary
 1. Double-click **`WebRGB.exe`** (no Administrator elevation required).
@@ -79,7 +82,8 @@ Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force
 | `lhm_helper.exe` | .NET Framework 4.8 sidecar bridging `LibreHardwareMonitorLib.dll` over NDJSON |
 | `src/main.rs`, `config.rs`, `state.rs` | Application entry, `config.ini` persistence, shared runtime state |
 | `src/engine/` | Effect loop (`effects.rs`), WASAPI `music_sync.rs`, DXGI/GDI `screen_sync.rs` |
-| `src/hardware/` | Native OpenRGB SDK client (`openrgb.rs`), `gpu_rgb.rs`, `via_keyboard.rs`, `mouse_rgb.rs`, `mouse_battery.rs`, `nvml_oc.rs`, `lhm_bridge.rs`, `win_sys.rs` |
+| `src/hardware/` | Native OpenRGB SDK client (`openrgb.rs`), `gpu_rgb.rs`, `via_keyboard.rs`, `mouse_rgb.rs`, `mouse_battery.rs`, `steelseries_rgb.rs`, `mijia_strip.rs`, `nvml_oc.rs`, `lhm_bridge.rs`, `win_sys.rs` |
+| `download_deps.bat` / `.ps1` | Standalone script to manually download/update trimmed OpenRGB & LibreHardwareMonitor runtimes |
 | `src/web/` | Axum REST APIs (`lighting_api.rs`, `monitor_api.rs`, `music_api.rs`, `system_api.rs`) |
 | `lhm_helper/` | C# source for `lhm_helper.exe` |
 | `config.ini` | Persisted lighting, UI theme/background, music sync, and app preferences |

@@ -25,6 +25,7 @@
 
 ### 2. 灯效控制与效果
 - **模式**：`关闭`、`静态`、`呼吸`（平滑连续亮度渐变）、`闪烁`、`频谱循环`、`彩虹`、`流光`（双色渐变 + 预设 + 速度滑块）、`音乐同步`、`屏幕同步`。
+- **按真实灯珠数等比例重采样**：彩虹、流光与音乐同步模式会根据各设备及分区（主板各 ARGB 分区、内存、38 颗灯珠显卡、10 段 ARGB 米家灯带）的实际灯珠数量等比例线性缩放前景/背景与渐变。
 - **控制目标**：可控制整个系统（`全部`）或单个分区：`主板`、`DRAM`、`GPU`、`键盘`、`鼠标`。
 - **音乐同步动态范围**：原生 WASAPI 回环捕获（自动回退核心音频会话计量），可配置对比度（`gamma`）、输入增益、静音阈值、采样窗口、实时音量翻色阈值（`kb_threshold`）及联动翻色设备。
 - **屏幕同步**：基于 DXGI 桌面复制（GDI 回退）实时提取屏幕主色调，并对硬件进行平滑更新。
@@ -33,6 +34,8 @@
 - **GPU RGB 直连回退（`gpu_rgb.rs`）**：针对 OpenRGB 尚未识别 PCI ID 的七彩虹 iGame 显卡，通过 NVAPI I2C V2（122 字节协议）直接控制（已在 **iGame GeForce RTX 5090 D v2** 上验证）。
 - **VIA 键盘控制（`via_keyboard.rs`）**：通过 32 字节 HID 协议直连控制 VIA 兼容键盘（已在 **EVO80** 上验证），支持音乐同步前景翻色激活。
 - **鼠标 RGB 直控与电量状态（`mouse_rgb.rs`、`mouse_battery.rs`）**：通过独立发送线程实现罗技 HID++ 2.0（`0x8071`）无线鼠标直控灯效与实时电量/充电状态显示（已在 **Logitech PRO 2 LIGHTSPEED** 上验证）。
+- **SteelSeries PrismSync 同步（`steelseries_rgb.rs`）**：自动读取 `coreProps.json` 通过本地 GameSense HTTP API（`context-color` 模式）同步 **Arctis Pro + GameDAC** 等赛睿设备灯效（可在设置中开关，默认开启）。
+- **米家追光氛围灯带同步（`mijia_strip.rs`）**：自动识别 CH340 USB 串口（`230400 8N1`）并查询物理长度（`get_length`），支持 10 段 **ARGB 可寻址**流光与音乐同步（可在设置中开关，默认开启）。
 - **DRAM SPD 识别**：通过 WMI 读取内存厂商/型号信息，用于设备状态显示。
 
 <img width="1792" height="1828" alt="image" src="https://github.com/user-attachments/assets/25b059fd-d220-4c2d-bb93-f0fb56d05494" />
@@ -43,7 +46,7 @@
 - **GPU 功耗与风扇控制（`nvml_oc.rs`）**：可直接在 `GPU` 标签页调整 GPU 功耗墙（`%`）、风扇转速（`%`）及风扇 `自动` 模式。
 
 ### 5. 桌面与局域网便利功能
-- **免安装原生二进制**：直接双击 `WebRGB.exe` 即可运行（无需管理员权限，无需安装 Python）；子进程（`OpenRGB.exe`、`lhm_helper.exe`）托管在 Windows Job Object 中，主程序退出时自动清理。
+- **免安装原生二进制与自动初始化**：直接双击 `WebRGB.exe` 即可运行（无需管理员权限，无需 Python）。再次启动会自动结束旧实例并接管端口；若缺少 `OpenRGB Windows 64-bit/` 或 `LibreHardwareMonitor/`，网页内会弹出模糊背景下载窗实时显示精确百分比与下载速度，下载完成后自动拉起并重连设备；点击顶部关闭按钮会同步结束 `OpenRGB.exe` 与 `lhm_helper.exe`。
 - **局域网手机控制**：设置页内置二维码生成器，可通过局域网（`http://<主机IP>:8181`）用手机/平板即时访问。
 - **Windows 集成**：支持在设置菜单切换 Windows 开机自动启动、启动时自动打开 WebRGB 管理页面，以及从 Web 界面重启或停止后台服务。
 
@@ -53,8 +56,8 @@
 
 ### 前置条件
 - Windows 10 / 11（x64）
-- 程序目录下具备 **OpenRGB**（`OpenRGB Windows 64-bit/`）与 **LibreHardwareMonitor**（`LibreHardwareMonitor/`）运行时文件
 - 若需要 OpenRGB 通过 SMBus 控制内存/主板灯效，系统需已安装 **PawnIO 驱动**
+- *（可选）* 首次启动若缺少 `OpenRGB Windows 64-bit/` 或 `LibreHardwareMonitor/`，`WebRGB.exe` 会在网页弹窗中自动下载并配置（也可手动运行 `download_deps.bat`）
 
 ### 直接运行
 1. 双击 **`WebRGB.exe`**（无需管理员权限）。
@@ -79,7 +82,8 @@ Copy-Item target\release\WebRGB.exe .\WebRGB.exe -Force
 | `lhm_helper.exe` | .NET Framework 4.8 传感器伴侣进程，通过 NDJSON 桥接 `LibreHardwareMonitorLib.dll` |
 | `src/main.rs`、`config.rs`、`state.rs` | 程序入口、`config.ini` 持久化、全局运行时状态 |
 | `src/engine/` | 灯效主循环（`effects.rs`）、WASAPI `music_sync.rs`、DXGI/GDI `screen_sync.rs` |
-| `src/hardware/` | 原生 OpenRGB SDK 客户端（`openrgb.rs`）、`gpu_rgb.rs`、`via_keyboard.rs`、`mouse_rgb.rs`、`mouse_battery.rs`、`nvml_oc.rs`、`lhm_bridge.rs`、`win_sys.rs` |
+| `src/hardware/` | 原生 OpenRGB SDK 客户端（`openrgb.rs`）、`gpu_rgb.rs`、`via_keyboard.rs`、`mouse_rgb.rs`、`mouse_battery.rs`、`steelseries_rgb.rs`、`mijia_strip.rs`、`nvml_oc.rs`、`lhm_bridge.rs`、`win_sys.rs` |
+| `download_deps.bat` / `.ps1` | 独立下载/更新精简版 OpenRGB 与 LibreHardwareMonitor 运行时脚本 |
 | `src/web/` | Axum REST API（`lighting_api.rs`、`monitor_api.rs`、`music_api.rs`、`system_api.rs`） |
 | `lhm_helper/` | `lhm_helper.exe` 的 C# 源码工程 |
 | `config.ini` | 持久化的灯效、UI 主题/背景、音乐同步及应用偏好设置 |
