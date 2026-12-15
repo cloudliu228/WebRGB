@@ -60,6 +60,11 @@ impl AppState {
             speed: String::new(),
         }));
         let config = Arc::new(ConfigStore::new(base_dir.clone()));
+        if config.load_app_bool("autostart", false)
+            && !crate::hardware::win_sys::is_registry_autostart_for(&exe_path)
+        {
+            let _ = crate::hardware::win_sys::set_registry_autostart(true, &exe_path);
+        }
         let lhm = LhmBridge::start(base_dir.clone(), Arc::clone(&config));
         let nvml = Arc::new(NvmlOc::new());
         let openrgb = OpenRgbManager::new();

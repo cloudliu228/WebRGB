@@ -70,38 +70,47 @@ fn register_and_bind(addr: &str) -> Result<(), String> {
         return Err(format!("game_metadata HTTP {code}"));
     }
 
+    let mut handlers = Vec::new();
+    let zoned_specs: &[(&str, &[&str])] = &[
+        ("rgb-1-zone", &["one"]),
+        ("rgb-2-zone", &["one", "two"]),
+        ("rgb-3-zone", &["one", "two", "three"]),
+        ("rgb-4-zone", &["one", "two", "three", "four"]),
+        ("rgb-5-zone", &["one", "two", "three", "four", "five"]),
+        ("rgb-8-zone", &["one", "two", "three", "four", "five", "six", "seven", "eight"]),
+        (
+            "rgb-12-zone",
+            &[
+                "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                "eleven", "twelve",
+            ],
+        ),
+        ("rgb-per-key-zones", &["all"]),
+        ("headset", &["earcups"]),
+        ("mouse", &["wheel", "logo", "base"]),
+        ("mousepad", &["one", "two"]),
+        ("keyboard", &["all"]),
+        ("indicator", &["one"]),
+        ("rgb-zoned-device", &["all"]),
+    ];
+    for (dev_type, zones) in zoned_specs {
+        for zone in *zones {
+            handlers.push(json!({
+                "device-type": dev_type,
+                "zone": zone,
+                "mode": "context-color",
+                "context-frame-key": "rgb"
+            }));
+        }
+    }
+
     let bind = json!({
         "game": "WEBRGB",
         "event": "COLOR",
         "min_value": 0,
         "max_value": 100,
         "value_optional": true,
-        "handlers": [
-            {
-                "device-type": "rgb-2-zone",
-                "zone": "one",
-                "mode": "context-color",
-                "context-frame-key": "rgb"
-            },
-            {
-                "device-type": "rgb-2-zone",
-                "zone": "two",
-                "mode": "context-color",
-                "context-frame-key": "rgb"
-            },
-            {
-                "device-type": "headset",
-                "zone": "earcups",
-                "mode": "context-color",
-                "context-frame-key": "rgb"
-            },
-            {
-                "device-type": "rgb-zoned-device",
-                "zone": "all",
-                "mode": "context-color",
-                "context-frame-key": "rgb"
-            }
-        ]
+        "handlers": handlers
     })
     .to_string();
     let code = http_post_json(addr, "/bind_game_event", &bind)?;

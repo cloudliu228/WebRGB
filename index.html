@@ -1587,19 +1587,19 @@ html:-webkit-full-screen .mode {
 
 /* 第一主题(Vitra 亮白水波玻璃质感): 透亮加白磨砂玻璃 + 1px 虹彩边框 + 毛玻璃胶囊按钮 */
 html[data-skin="graphite"][data-theme="light"] {
-  --text: #141b2d;
-  --muted: #465270;
-  --faint: #6f7b99;
+  --text: #0f172a;
+  --muted: #3f4b66;
+  --faint: #64708c;
   --line: rgba(72,86,130,.18);
   --line-strong: rgba(72,86,130,.30);
-  --surface: rgba(255,255,255,.58);
-  --surface-2: rgba(255,255,255,.48);
-  --surface-3: rgba(255,255,255,.44);
-  --grid: rgba(72,86,130,.07);
-  --glass-blur: blur(20px) saturate(165%);
-  --glass-blur-sm: blur(16px) saturate(160%);
-  --glass-border: rgba(255,255,255,.82);
-  --glass-hi: inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(70,84,148,.10);
+  --surface: rgba(255,255,255,.66);
+  --surface-2: rgba(255,255,255,.56);
+  --surface-3: rgba(255,255,255,.50);
+  --grid: rgba(72,86,130,.08);
+  --glass-blur: blur(24px) saturate(185%);
+  --glass-blur-sm: blur(18px) saturate(175%);
+  --glass-border: rgba(255,255,255,.86);
+  --glass-hi: inset 0 1.5px 0 rgba(255,255,255,.96), inset 0 -1px 0 rgba(70,84,148,.12);
   --zone-mode:   #6558F5;
   --zone-color:  #0C86A8;
   --zone-music:  #C4368E;
@@ -1610,25 +1610,25 @@ html[data-skin="graphite"][data-theme="light"] {
 html[data-skin="graphite"][data-theme="light"] .card,
 html[data-skin="graphite"][data-theme="light"] .settings-window,
 html[data-skin="graphite"][data-theme="light"] .cp-panel {
-  border: 1px solid rgba(255,255,255,.70);
+  border: 1px solid rgba(255,255,255,.82);
   background:
-    linear-gradient(150deg, rgba(255,255,255,.64) 0%, rgba(250,252,255,.46) 50%, rgba(255,255,255,.56) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%) brightness(1.04);
-  backdrop-filter: blur(22px) saturate(180%) brightness(1.04);
+    linear-gradient(150deg, rgba(255,255,255,.70) 0%, rgba(248,250,255,.52) 52%, rgba(255,255,255,.62) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.05);
+  backdrop-filter: blur(26px) saturate(190%) brightness(1.05);
   box-shadow:
-    inset 1.5px 1.5px 0 rgba(255,255,255,.94),
-    inset -1px -1px 0 rgba(255,255,255,.38),
-    inset 0 0 0 1px rgba(255,255,255,.28),
-    0 24px 56px -24px rgba(32,46,108,.26),
-    12px 14px 30px -12px rgba(24,34,84,.28);
+    inset 1.5px 1.5px 0 rgba(255,255,255,.98),
+    inset -1px -1px 0 rgba(255,255,255,.45),
+    inset 0 0 0 1px rgba(255,255,255,.32),
+    0 22px 50px -20px rgba(32,46,108,.24),
+    0 6px 18px -6px rgba(24,34,84,.12);
   text-shadow: none;
 }
 html[data-skin="graphite"][data-theme="light"] .card::before {
   height: auto;
   inset: 0;
   background:
-    radial-gradient(65% 30% at 18% 0%, rgba(255,255,255,.48), transparent 70%),
-    linear-gradient(135deg, rgba(255,255,255,.16) 0%, transparent 48%);
+    radial-gradient(70% 34% at 16% 0%, rgba(255,255,255,.58), transparent 72%),
+    linear-gradient(135deg, rgba(255,255,255,.20) 0%, transparent 50%);
 }
 .vt-rim {
   display: none;
@@ -1702,19 +1702,23 @@ html[data-skin="graphite"][data-theme="light"] .tg-icon::after {
   transition: opacity .95s cubic-bezier(.22, 1, .36, 1);
 }
 html[data-skin="graphite"][data-theme="light"] .float-panel {
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
   background:
-    linear-gradient(180deg, rgba(255,255,255,.56) 0%, rgba(246,249,255,.38) 100%);
-  border-bottom: 1px solid rgba(255,255,255,.68);
-  box-shadow: 0 10px 30px -12px rgba(44,54,126,.24), inset 0 -1px 0 rgba(72,86,152,.10);
+    linear-gradient(180deg, rgba(255,255,255,.66) 0%, rgba(246,249,255,.48) 100%);
+  border-bottom: 1px solid rgba(255,255,255,.76);
+  box-shadow: 0 10px 28px -12px rgba(44,54,126,.20), inset 0 -1px 0 rgba(72,86,152,.10);
 }
 html[data-skin="graphite"][data-theme="light"] .tabs {
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(175%);
   background:
-    linear-gradient(180deg, rgba(214,221,236,.52) 0%, rgba(238,242,250,.72) 100%);
-  border: 1px solid rgba(255,255,255,.78);
+    linear-gradient(180deg, rgba(220,227,242,.56) 0%, rgba(242,246,255,.72) 100%);
+  border: 1px solid rgba(255,255,255,.84);
   box-shadow:
-    inset 0 1.5px 3px rgba(32,44,86,.11),
-    inset 0 -1px 0 rgba(255,255,255,.88),
-    0 8px 22px -14px rgba(40,54,120,.18);
+    inset 0 1.5px 3px rgba(32,44,86,.09),
+    inset 0 -1px 0 rgba(255,255,255,.92),
+    0 8px 22px -14px rgba(40,54,120,.16);
 }
 html[data-skin="graphite"][data-theme="light"] .tab-highlight {
   background-image:
@@ -1732,29 +1736,29 @@ html[data-skin="graphite"][data-theme="light"] .tabs .tab {
   text-shadow: none !important;
 }
 html[data-skin="graphite"][data-theme="light"] .tabs .tab:not(.sel) {
-  color: #5A657A;
+  color: #3e4a66;
 }
 html[data-skin="graphite"][data-theme="light"] .tabs .tab.sel {
-  color: #1E2438 !important;
+  color: #141b2d !important;
   font-weight: 700;
-  text-shadow: 0 0 10px rgba(99,102,241,.22), 0 1px 0 rgba(255,255,255,.90) !important;
+  text-shadow: 0 0 10px rgba(99,102,241,.20), 0 1px 0 rgba(255,255,255,.94) !important;
 }
 html[data-skin="graphite"][data-theme="light"] .mode {
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
 }
 html[data-skin="graphite"][data-theme="light"] .mode:not(.sel) {
-  color: #141b2d;
+  color: #0f172a;
   background:
-    linear-gradient(180deg, rgba(255,255,255,.48) 0%, rgba(244,247,255,.26) 60%, rgba(255,255,255,.36) 100%);
-  border-color: rgba(255,255,255,.60);
+    linear-gradient(180deg, rgba(255,255,255,.62) 0%, rgba(244,247,255,.38) 60%, rgba(255,255,255,.48) 100%);
+  border-color: rgba(255,255,255,.78);
   box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.88),
+    inset 0 1.5px 0 rgba(255,255,255,.94),
     inset 0 -1px 0 rgba(72,86,152,.10),
-    0 8px 20px -10px rgba(48,58,136,.18);
+    0 8px 20px -10px rgba(48,58,136,.16);
 }
 html[data-skin="graphite"][data-theme="light"] .mode:not(.sel) .en {
-  color: rgba(20,27,45,.58);
+  color: rgba(15,23,42,.68);
 }
 html[data-skin="graphite"][data-theme="light"] .mode:not(.sel):hover {
   background:
@@ -2135,14 +2139,18 @@ html[data-skin="graphite"][data-theme="light"] .device-row,
 html[data-skin="graphite"][data-theme="light"] .settings-row,
 html[data-skin="graphite"][data-theme="light"] .qr-box,
 html[data-skin="graphite"][data-theme="light"] .oc-card {
-  background: linear-gradient(145deg, rgba(255,255,255,.58) 0%, rgba(245,248,255,.38) 100%);
-  border-color: rgba(72,84,152,.18);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.92);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  background: linear-gradient(145deg, rgba(255,255,255,.66) 0%, rgba(246,249,255,.48) 100%);
+  border-color: rgba(255,255,255,.78);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.96), 0 6px 16px -8px rgba(36,48,112,.14);
 }
 html[data-skin="graphite"][data-theme="light"] .metric {
-  background-color: rgba(255,255,255,.56);
-  border: 1px solid rgba(72,84,152,.26);
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.94), 0 4px 12px -6px rgba(48,58,136,.16);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+  background: linear-gradient(155deg, rgba(255,255,255,.70) 0%, rgba(246,249,255,.54) 100%);
+  border: 1px solid rgba(255,255,255,.82);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.96), 0 6px 16px -8px rgba(48,58,136,.16);
 }
 html[data-skin="graphite"][data-theme="light"] .settings-window,
 html[data-skin="graphite"][data-theme="light"] .cp-panel,
@@ -6046,10 +6054,12 @@ html[data-skin="graphite"][data-theme="dark"] .fan-gear-btn.active {
 .fc-meta-title { font-weight: 700; color: var(--text); }
 .fc-meta-right { display: flex; align-items: center; gap: 10px; font-size: 12px; }
 .fc-live-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding: 8px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
   margin-bottom: 12px; font-size: 12.5px; color: var(--muted);
 }
+.fc-live-row > span { display: inline-flex; align-items: center; gap: 4px; line-height: 1.2; }
+.fc-cal-btn { display: inline-flex; align-items: center; justify-content: center; margin-left: 6px; vertical-align: middle; }
 .fc-live-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .fc-canvas-wrap {
   position: relative; width: 100%; height: 270px; border-radius: 14px;
@@ -6240,34 +6250,38 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
     transition: filter .25s ease;
   }
   .deps-overlay {
-    position: fixed; inset: 0; z-index: 9999;
-    display: none; align-items: center; justify-content: center; padding: 20px;
-    background: rgba(10, 14, 24, .46);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    display: none;
+    z-index: 9999;
+    padding: 20px;
   }
   .deps-overlay.open { display: flex; }
-  .deps-window {
-    width: 100%; max-width: 440px; border-radius: 18px; padding: 22px 24px;
-    background: var(--card, rgba(255,255,255,.92));
-    color: var(--text, #1f2937);
-    border: 1px solid var(--line-strong, rgba(255,255,255,.22));
-    box-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+  .deps-window { width: 460px; max-width: 92vw; }
+  .deps-desc { margin-top: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  .deps-stage-row {
+    padding: 10px 12px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .deps-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
-  .deps-desc { font-size: 13px; color: var(--muted, #64748b); line-height: 1.6; margin-bottom: 14px; }
-  .deps-stage { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+  .deps-pct {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent-text, var(--accent));
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+  }
   .deps-prog-track {
     width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
-    background: rgba(128, 128, 128, .22);
+    background: var(--surface-3, rgba(128, 128, 128, .22));
+    border: 1px solid var(--line, rgba(128, 128, 128, .18));
   }
   .deps-prog-fill {
     height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent, #7c5cf0), #38bdf8);
+    background: var(--accent-grad, var(--accent, #7c5cf0));
     transition: width .2s ease;
   }
-  .deps-err { margin-top: 12px; font-size: 12.5px; color: #ef4444; display: none; }
-  .deps-actions { margin-top: 14px; display: none; justify-content: flex-end; }
+  .deps-err { margin-top: 4px; font-size: 12.5px; color: #ef4444; display: none; }
+  .deps-actions { margin-top: 4px; display: none; justify-content: flex-end; }
 </style>
 </head>
 <body>
@@ -6286,18 +6300,22 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
 <div class="blob" style="top:18%;right:-140px;width:600px;height:600px;background:radial-gradient(circle,#818cf8,transparent 68%);animation-delay:-5s;opacity:.4;"></div>
 <div class="blob" style="bottom:-180px;left:22%;width:640px;height:640px;background:radial-gradient(circle,#7dd3fc,transparent 68%);animation-delay:-9s;opacity:.42;"></div>
 <div class="blob" style="top:55%;left:-160px;width:440px;height:440px;background:radial-gradient(circle,#a78bfa,transparent 68%);animation-delay:-13s;opacity:.30;"></div>
-<div class="deps-overlay" id="depsOverlay" role="dialog" aria-modal="true" aria-labelledby="depsTitle">
-  <div class="deps-window">
-    <div class="deps-title" id="depsTitle">正在初始化运行组件</div>
-    <div class="deps-desc" id="depsDesc">检测到缺少以下运行组件，正在自动下载最新版本。下载完成后将自动启动服务并运行，无需手动操作：</div>
-    <div class="deps-stage">
-      <span id="depsStageText">正在准备下载...</span>
-      <span id="depsPctText">0%</span>
+<div class="settings-overlay deps-overlay" id="depsOverlay" role="dialog" aria-modal="true" aria-labelledby="depsTitle">
+  <div class="settings-window deps-window">
+    <div class="settings-head">
+      <div class="settings-title" id="depsTitle">正在初始化运行组件</div>
     </div>
-    <div class="deps-prog-track"><div class="deps-prog-fill" id="depsProgFill"></div></div>
-    <div class="deps-err" id="depsErrText"></div>
-    <div class="deps-actions" id="depsActions">
-      <button class="qr-btn" id="depsRetryBtn" type="button">重试下载</button>
+    <div class="settings-body">
+      <div class="settings-hint deps-desc" id="depsDesc">检测到缺少以下运行组件，正在自动下载最新版本。下载完成后将自动启动服务并运行，无需手动操作：</div>
+      <div class="settings-row deps-stage-row">
+        <span class="settings-label" id="depsStageText">正在准备下载...</span>
+        <span class="deps-pct" id="depsPctText">0%</span>
+      </div>
+      <div class="deps-prog-track"><div class="deps-prog-fill" id="depsProgFill"></div></div>
+      <div class="deps-err" id="depsErrText"></div>
+      <div class="deps-actions" id="depsActions">
+        <button class="qr-btn" id="depsRetryBtn" type="button">重试下载</button>
+      </div>
     </div>
   </div>
 </div>
@@ -6373,7 +6391,7 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
     <div class="settings-window fc-window" id="fanCurveWindow" role="dialog" aria-modal="true">
       <div class="settings-head">
         <div class="fc-title-group">
-          <span class="settings-title" id="fanCurveTitle">转速策略</span>
+          <span class="settings-title" id="fanCurveTitle" data-i18n="fc.title">转速策略</span>
           <span class="fc-title-note" id="fanCurveTitleNote" style="display:none"></span>
           <button type="button" class="fc-note-edit-btn" id="fanCurveNoteBtn" title="添加/修改备注说明" aria-label="添加/修改备注说明">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -6387,15 +6405,15 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
       </div>
       <div class="settings-body">
         <div class="fc-meta-row">
-          <span class="fc-meta-title">温度 - 占空比曲线</span>
+          <span class="fc-meta-title" data-i18n="fc.curveTitle">温度 - 占空比曲线</span>
           <div class="fc-meta-right">
-            <span id="fanCurveHint">7 点 · 可拖拽</span>
+            <span id="fanCurveHint" data-i18n="fc.hint">7 点 · 可拖拽</span>
           </div>
         </div>
         <div class="fc-live-row">
-          <span>当前 CPU 温度：<b class="fc-live-val" id="fanCurveTemp">--.- °C</b></span>
-          <span>当前转速：<b class="fc-live-val" id="fanCurveRpm">-- RPM</b><button type="button" class="fc-cal-btn" id="fanCurveCalibrate" title="短暂满转 4 秒实测该风扇最高转速并更新曲线竖坐标">转速校准</button></span>
-          <span>目标占空比：<b class="fc-live-val" id="fanCurveDuty">-- %</b></span>
+          <span><span data-i18n="fc.cpuTemp">当前 CPU 温度：</span><b class="fc-live-val" id="fanCurveTemp">--.- °C</b></span>
+          <span><span data-i18n="fc.rpm">当前转速：</span><b class="fc-live-val" id="fanCurveRpm">-- RPM</b><button type="button" class="fc-cal-btn" id="fanCurveCalibrate" data-i18n="fc.calBtn" title="短暂满转 4 秒实测该风扇最高转速并更新曲线竖坐标">转速校准</button></span>
+          <span><span data-i18n="fc.duty">目标占空比：</span><b class="fc-live-val" id="fanCurveDuty">-- %</b></span>
         </div>
         <div class="fc-canvas-wrap">
           <canvas id="fanCurveCanvas"></canvas>
@@ -6405,13 +6423,13 @@ html[data-skin="graphite"][data-theme="dark"] .fc-presets button:hover:not(.sel)
           <div class="fc-presets" id="fcPresetsTrack" role="radiogroup" aria-label="风扇策略模式">
             <span class="fc-glide" id="fcGlide" aria-hidden="true"></span>
             <span class="fc-indicator" id="fcIndicator" aria-hidden="true"></span>
-            <button type="button" data-fc-mode="quiet">静音</button>
-            <button type="button" data-fc-mode="balanced">均衡</button>
-            <button type="button" data-fc-mode="full">满转</button>
-            <button type="button" data-fc-mode="custom">自定义</button>
+            <button type="button" data-fc-mode="quiet" data-i18n="fc.mode.quiet">静音</button>
+            <button type="button" data-fc-mode="balanced" data-i18n="fc.mode.balanced">均衡</button>
+            <button type="button" data-fc-mode="full" data-i18n="fc.mode.full">满转</button>
+            <button type="button" data-fc-mode="custom" data-i18n="fc.mode.custom">自定义</button>
           </div>
           <div class="fc-submit">
-            <button type="button" class="apply" id="fanCurveApply" style="padding:8px 16px;font-size:13px;">应用策略</button>
+            <button type="button" class="apply" id="fanCurveApply" data-i18n="fc.apply" style="padding:8px 16px;font-size:13px;">应用策略</button>
           </div>
         </div>
       </div>
@@ -6832,6 +6850,19 @@ const I18N = {
     "gpu.fan": "风扇转速 (RPM)", "gpu.power": "TGP 功耗", "gpu.oc": "GPU 超频",
     "oc.applying": "应用中…", "oc.applied": "已应用: {a}{f}", "oc.failSeg": " ｜ 失败: {f}",
     "oc.fail": "失败: {err}", "oc.reqFail": "请求失败: {err}",
+    "fc.title": "转速策略", "fc.titleWith": "转速策略 {name}",
+    "fc.noteTip": "添加/修改备注说明", "fc.notePlaceholder": "输入备注（如：前部进风）", "fc.noteSaveTip": "保存备注", "fc.closeTip": "关闭",
+    "fc.curveTitle": "温度 - 占空比曲线", "fc.hint": "7 点 · 可拖拽",
+    "fc.cpuTemp": "当前 CPU 温度：", "fc.rpm": "当前转速：", "fc.duty": "目标占空比：",
+    "fc.calBtn": "转速校准", "fc.calTip": "短暂满转 4 秒实测该风扇最高转速并更新曲线竖坐标",
+    "fc.presetsAria": "风扇策略模式",
+    "fc.mode.quiet": "静音", "fc.mode.balanced": "均衡", "fc.mode.full": "满转", "fc.mode.custom": "自定义",
+    "fc.apply": "应用策略", "fc.calMax": "已校准最高转速：{rpm} RPM",
+    "fc.applied": "已应用风扇转速策略", "fc.restored": "已恢复主板默认温控",
+    "fc.saveFail": "设置失败", "fc.commFail": "通信失败: {err}",
+    "fc.calibrating": "正在满转校准最高转速（约 4 秒）…",
+    "fc.calDone": "校准完成：最高转速 {rpm} RPM（已固化并更新曲线竖坐标）",
+    "fc.calFail": "校准失败", "fc.calReqFail": "校准请求失败: {err}",
     "cp.title": "选择颜色", "cp.cancel": "取消", "cp.ok": "确定"
   },
   en: {
@@ -6949,6 +6980,19 @@ const I18N = {
     "gpu.fan": "Fan Speed (RPM)", "gpu.power": "TGP Power", "gpu.oc": "GPU Overclocking",
     "oc.applying": "Applying…", "oc.applied": "Applied: {a}{f}", "oc.failSeg": " | Failed: {f}",
     "oc.fail": "Failed: {err}", "oc.reqFail": "Request failed: {err}",
+    "fc.title": "Fan Curve", "fc.titleWith": "Fan Curve · {name}",
+    "fc.noteTip": "Add / Edit Note", "fc.notePlaceholder": "Enter note (e.g. Front Intake)", "fc.noteSaveTip": "Save Note", "fc.closeTip": "Close",
+    "fc.curveTitle": "Temperature – Duty Curve", "fc.hint": "7 Points · Draggable",
+    "fc.cpuTemp": "CPU Temp: ", "fc.rpm": "Fan Speed: ", "fc.duty": "Target Duty: ",
+    "fc.calBtn": "Calibrate", "fc.calTip": "Run at 100% for 4s to measure max RPM and update chart scale",
+    "fc.presetsAria": "Fan Curve Mode",
+    "fc.mode.quiet": "Quiet", "fc.mode.balanced": "Balanced", "fc.mode.full": "Full", "fc.mode.custom": "Custom",
+    "fc.apply": "Apply Curve", "fc.calMax": "Calibrated Max Speed: {rpm} RPM",
+    "fc.applied": "Fan curve applied", "fc.restored": "Restored motherboard default control",
+    "fc.saveFail": "Failed to apply", "fc.commFail": "Request failed: {err}",
+    "fc.calibrating": "Calibrating max RPM at 100% (~4s)…",
+    "fc.calDone": "Calibration complete: Max {rpm} RPM (saved & chart updated)",
+    "fc.calFail": "Calibration failed", "fc.calReqFail": "Calibration request failed: {err}",
     "cp.title": "Pick Color", "cp.cancel": "Cancel", "cp.ok": "OK"
   }
 };
@@ -9234,6 +9278,22 @@ function applyLang(lang) {
   if (readmeLink) {
     readmeLink.href = (currentLang === "en") ? "/README.en.html" : "/README.cn.html";
   }
+  const fcNoteBtn = document.getElementById("fanCurveNoteBtn");
+  if (fcNoteBtn) { fcNoteBtn.title = t("fc.noteTip"); fcNoteBtn.setAttribute("aria-label", t("fc.noteTip")); }
+  const fcNoteIn = document.getElementById("fanCurveNoteInput");
+  if (fcNoteIn) fcNoteIn.placeholder = t("fc.notePlaceholder");
+  const fcNoteSave = document.getElementById("fanCurveNoteSave");
+  if (fcNoteSave) { fcNoteSave.title = t("fc.noteSaveTip"); fcNoteSave.setAttribute("aria-label", t("fc.noteSaveTip")); }
+  const fcClose = document.getElementById("fanCurveClose");
+  if (fcClose) { fcClose.title = t("fc.closeTip"); fcClose.setAttribute("aria-label", t("fc.closeTip")); }
+  const fcCal = document.getElementById("fanCurveCalibrate");
+  if (fcCal) fcCal.title = t("fc.calTip");
+  const fcPresets = document.getElementById("fcPresetsTrack");
+  if (fcPresets) fcPresets.setAttribute("aria-label", t("fc.presetsAria"));
+  const fcTitleEl = document.getElementById("fanCurveTitle");
+  if (fcTitleEl && typeof _fcState !== "undefined" && _fcState.fanName) {
+    fcTitleEl.textContent = t("fc.titleWith", { name: _fcState.fanName });
+  }
   qrBtn.title = t("settings.qrBtnTip");
   if (qrBox.style.display === "none") qrHint.textContent = t("settings.qrHintDefault");
   const qrImgEl = document.getElementById("qrImg");
@@ -11331,7 +11391,7 @@ async function openFanCurveModal(fanName) {
   const titleNoteEl = document.getElementById("fanCurveTitleNote");
   const noteEditor = document.getElementById("fanCurveNoteEditor");
   const stEl = document.getElementById("fanCurveStatus");
-  if (titleEl) titleEl.textContent = `转速策略 ${fanName}`;
+  if (titleEl) titleEl.textContent = t("fc.titleWith", { name: fanName });
   if (noteEditor) noteEditor.style.display = "none";
   const cachedNote = (_fcState.curvesMap[fanName] && _fcState.curvesMap[fanName].note) || "";
   if (titleNoteEl) {
@@ -11357,7 +11417,7 @@ async function openFanCurveModal(fanName) {
       }
       if (d.max_rpm) {
         _applyFanMaxRpm(fanName, d.max_rpm);
-        if (stEl) stEl.textContent = `已校准最高转速：${d.max_rpm} RPM`;
+        if (stEl) stEl.textContent = t("fc.calMax", { rpm: d.max_rpm });
       }
       _syncFcModeBtns(mode, false);
       _syncFanGearStates();
@@ -11485,14 +11545,14 @@ function closeFanCurveModal() {
         _syncFanNoteLabels();
         if (stEl) {
           stEl.className = "fc-status ok";
-          stEl.textContent = _fcState.enabled ? "已应用风扇转速策略" : "已恢复主板默认温控";
+          stEl.textContent = _fcState.enabled ? t("fc.applied") : t("fc.restored");
         }
       } else if (stEl) {
         stEl.className = "fc-status err";
-        stEl.textContent = d.error || "设置失败";
+        stEl.textContent = d.error || t("fc.saveFail");
       }
     } catch (e) {
-      if (stEl) { stEl.className = "fc-status err"; stEl.textContent = "通信失败: " + e.message; }
+      if (stEl) { stEl.className = "fc-status err"; stEl.textContent = t("fc.commFail", { err: e.message }); }
     }
   };
 
@@ -11503,7 +11563,7 @@ function closeFanCurveModal() {
   if (calBtn) calBtn.onclick = async () => {
     if (!_fcState.fanName) return;
     calBtn.disabled = true;
-    if (stEl) { stEl.className = "fc-status"; stEl.textContent = "正在满转校准最高转速（约 4 秒）…"; }
+    if (stEl) { stEl.className = "fc-status"; stEl.textContent = t("fc.calibrating"); }
     try {
       const r = await apiFetch("/api/fan_calibrate", {
         method: "POST",
@@ -11519,14 +11579,14 @@ function closeFanCurveModal() {
         if (hist["Fan" + safe] && hist["Fan" + safe].length >= 2) drawSpark("Fan" + safe);
         if (stEl) {
           stEl.className = "fc-status ok";
-          stEl.textContent = `校准完成：最高转速 ${d.max_rpm} RPM（已固化并更新曲线竖坐标）`;
+          stEl.textContent = t("fc.calDone", { rpm: d.max_rpm });
         }
       } else if (stEl) {
         stEl.className = "fc-status err";
-        stEl.textContent = (d && d.error) ? d.error : "校准失败";
+        stEl.textContent = (d && d.error) ? d.error : t("fc.calFail");
       }
     } catch (e) {
-      if (stEl) { stEl.className = "fc-status err"; stEl.textContent = "校准请求失败: " + e.message; }
+      if (stEl) { stEl.className = "fc-status err"; stEl.textContent = t("fc.calReqFail", { err: e.message }); }
     } finally {
       calBtn.disabled = false;
     }

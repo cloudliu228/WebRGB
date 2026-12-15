@@ -12,7 +12,7 @@ use windows::Win32::UI::WindowsAndMessaging::{ShowWindow, SW_HIDE, SW_SHOW};
 use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
-const RUN_KEY_PATH: &str = r"Software\Microsoft\CurrentVersion\Run";
+const RUN_KEY_PATH: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const RUN_VALUE_NAME: &str = "WebRGB";
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -167,6 +167,18 @@ fn read_smbios_info() -> SmbiosInfo {
         pos = str_pos;
     }
     info
+}
+
+pub fn is_registry_autostart_for(exe_path: &Path) -> bool {
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    let expected = format!("\"{}\"", exe_path.display());
+    match hkcu.open_subkey(RUN_KEY_PATH) {
+        Ok(key) => match key.get_value::<String, _>(RUN_VALUE_NAME) {
+            Ok(val) => val.trim().eq_ignore_ascii_case(&expected),
+            Err(_) => false,
+        },
+        Err(_) => false,
+    }
 }
 
 pub fn is_registry_autostart() -> bool {

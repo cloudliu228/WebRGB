@@ -3,7 +3,7 @@ use crate::hardware::win_sys;
 use crate::state::AppState;
 use crate::util::net::{lan_ips, qr_png_base64};
 use axum::body::Body;
-use axum::extract::{Multipart, Query, State};
+use axum::extract::{FromRequest, Multipart, Query, Request, State};
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::Json;
@@ -93,9 +93,50 @@ pub async fn get_background(
 pub async fn post_background(
     State(st): State<Arc<AppState>>,
     Query(q): Query<HashMap<String, String>>,
-    mut multipart: Multipart,
+    req: Request,
 ) -> (StatusCode, Json<Value>) {
     let mut skin_raw = q.get("skin").cloned().unwrap_or_else(|| "light".to_string());
+    let is_json = req
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_ascii_lowercase().contains("application/json"))
+        .unwrap_or(false);
+
+    if is_json {
+        let Ok(body_bytes) = axum::body::to_bytes(req.into_body(), 40 * 1024 * 1024).await else {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "error": "failed to read json body" })),
+            );
+        };
+        let Ok(payload) = serde_json::from_slice::<BgJsonPost>(&body_bytes) else {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "error": "invalid json payload" })),
+            );
+        };
+        if let Some(s) = payload.skin {
+            if !s.trim().is_empty() {
+                skin_raw = s;
+            }
+        }
+        let raw_url = payload.data.or(payload.dataurl).unwrap_or_default();
+        let Some(bytes) = decode_dataurl(&raw_url) else {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "ok": false, "error": "invalid base64 image data" })),
+            );
+        };
+        return save_bg_bytes(&st, &skin_raw, &bytes);
+    }
+
+    let Ok(mut multipart) = Multipart::from_request(req, &st).await else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "error": "invalid multipart request" })),
+        );
+    };
     let mut img_bytes: Option<Vec<u8>> = None;
 
     while let Ok(Some(field)) = multipart.next_field().await {
@@ -122,6 +163,15 @@ pub async fn post_background(
     save_bg_bytes(&st, &skin_raw, &bytes)
 }
 
+pub async fn reset_background(
+    State(st): State<Arc<AppState>>,
+    Json(body): Json<BgJsonPost>,
+) -> Json<Value> {
+    let skin = body.skin.as_deref().unwrap_or("light");
+    let _ = st.config.delete_background_files(skin);
+    Json(json!({ "ok": true }))
+}
+
 pub async fn delete_background(
     State(st): State<Arc<AppState>>,
     Query(q): Query<HashMap<String, String>>,
@@ -134,6 +184,7 @@ pub async fn delete_background(
 #[derive(Deserialize)]
 pub struct BgJsonPost {
     pub skin: Option<String>,
+    pub data: Option<String>,
     pub dataurl: Option<String>,
 }
 
@@ -183,7 +234,7 @@ pub async fn get_flow_presets(State(st): State<Arc<AppState>>) -> Json<Value> {
 
 pub async fn get_autostart(State(st): State<Arc<AppState>>) -> Json<Value> {
     let enabled = st.config.load_app_bool("autostart", false);
-    let registry = win_sys::is_registry_autostart();
+    let registry = win_sys::is_registry_autostart_for(&st.exe_path);
     Json(json!({ "ok": true, "enabled": enabled, "registry": registry }))
 }
 
@@ -202,7 +253,7 @@ pub async fn post_autostart(
         Ok(_) => Json(json!({
             "ok": true,
             "enabled": body.enabled,
-            "registry": win_sys::is_registry_autostart(),
+            "registry": win_sys::is_registry_autostart_for(&st.exe_path),
         })),
         Err(e) => Json(json!({ "ok": false, "error": e })),
     }

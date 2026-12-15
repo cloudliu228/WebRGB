@@ -37,6 +37,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
                 .post(system_api::post_background)
                 .delete(system_api::delete_background),
         )
+        .route("/api/background/reset", post(system_api::reset_background))
         .layer(DefaultBodyLimit::max(40 * 1024 * 1024));
 
     Router::new()
